@@ -1,0 +1,37 @@
+# graphify: paths kept out of the knowledge graph (gitignore syntax).
+# graphify already skips node_modules/, dist/, build/, caches, lockfiles,
+# graphify-out/ and secret-looking names (.env, *.pem, *credentials*).
+
+# Agent rule files, not product code
+CLAUDE.md
+AGENTS.md
+.claude/
+.cursor/
+.windsurf/
+.clinerules/
+.github/copilot-instructions.md
+
+# Secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Binary and static assets
+public/
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.ico
+*.svg
+*.woff
+*.woff2
+*.pdf
+
+# Generated output
+coverage/
+test-results/
+playwright-report/
+.vercel/

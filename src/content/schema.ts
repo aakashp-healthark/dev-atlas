@@ -5,6 +5,7 @@
  * guide lives in docs/lesson-format.md; keep the two in sync.
  */
 import { z } from 'zod';
+import { CorsScenarioSchema } from '../models/cors/scenario';
 
 // ── Primitives ────────────────────────────────────────────────────────────────
 
@@ -174,11 +175,29 @@ export const CodeDataSchema = z.object({
   caption: z.string().optional(),
 });
 
+/** An editable simulation. `model` picks the simulator; presets are starting scenarios. */
+export const PlaygroundDataSchema = z.discriminatedUnion('model', [
+  z.object({
+    model: z.literal('cors'),
+    presets: z
+      .array(
+        z.object({
+          label: Text.max(32),
+          /** What to try or notice with this preset. */
+          note: z.string().optional(),
+          scenario: CorsScenarioSchema,
+        }),
+      )
+      .min(1),
+  }),
+]);
+
 export const VisualSchema = z.discriminatedUnion('widget', [
   z.object({ widget: z.literal('sequence'), data: SequenceDataSchema }),
   z.object({ widget: z.literal('request'), data: RequestDataSchema }),
   z.object({ widget: z.literal('compare'), data: CompareDataSchema }),
   z.object({ widget: z.literal('code'), data: CodeDataSchema }),
+  z.object({ widget: z.literal('playground'), data: PlaygroundDataSchema }),
 ]);
 
 // ── Step and lesson ───────────────────────────────────────────────────────────
@@ -331,6 +350,7 @@ export type SequenceData = z.output<typeof SequenceDataSchema>;
 export type RequestData = z.output<typeof RequestDataSchema>;
 export type CompareData = z.output<typeof CompareDataSchema>;
 export type CodeData = z.output<typeof CodeDataSchema>;
+export type PlaygroundData = z.output<typeof PlaygroundDataSchema>;
 export type Alternative = z.output<typeof AlternativeSchema>;
 export type Source = z.output<typeof SourceSchema>;
 

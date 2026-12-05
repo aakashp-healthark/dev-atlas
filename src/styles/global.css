@@ -51,6 +51,8 @@ pre,
 kbd {
   font-family: var(--font-mono);
   font-size: 0.9em;
+  /* Some code fonts draw !== or => as one glyph; learners need the real characters. */
+  font-variant-ligatures: none;
 }
 
 :not(pre) > code {

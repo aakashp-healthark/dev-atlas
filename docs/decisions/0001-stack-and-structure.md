@@ -28,7 +28,7 @@ Milestones M1 and M2 needed a lesson schema, an app shell and a first lesson. Th
 | `prettier`, `eslint-config-prettier` | Formatting, without lint conflicts. |
 | `@types/node` | Types for `vite.config.ts`. |
 
-Not added yet, planned for when a lesson needs them: Shiki (syntax colours, M3) and MiniSearch (search, M5).
+Not added yet, planned for when a lesson needs them: Shiki (syntax colours, M3; added in [decision 0002](0002-visuals-and-cors-model.md)) and MiniSearch (search, M5).
 
 ### Routes
 

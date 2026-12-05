@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { locateLesson, parseLesson, subjects } from '../../src/content/registry';
+import { simulateCors } from '../../src/models/cors/simulate';
 
 /**
  * Every written lesson must parse against the schema and agree with its subject outline.
@@ -40,6 +41,17 @@ for (const subject of subjects) {
                 `step "${step.short}" highlights line ${line} of ${lineCount}`,
               ).toBeLessThanOrEqual(lineCount);
             }
+          }
+        });
+
+        it('has playground presets that each give a different result', async () => {
+          const lesson = parseLesson((await load()).default);
+          for (const step of lesson.steps) {
+            if (step.visual.widget !== 'playground') continue;
+            const runs = step.visual.data.presets.map((p) =>
+              JSON.stringify(simulateCors(p.scenario).sequence),
+            );
+            expect(new Set(runs).size, `step "${step.short}" repeats a preset`).toBe(runs.length);
           }
         });
       });

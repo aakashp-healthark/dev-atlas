@@ -1,0 +1,378 @@
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.diagram {
+  font-variant-ligatures: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+}
+
+/* ── Controls ──────────────────────────────────────────────────────────────── */
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.control {
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.control:hover:not(:disabled) {
+  border-color: var(--border-strong);
+}
+
+.control:disabled {
+  color: var(--faint);
+  cursor: default;
+}
+
+.counter {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Grid ──────────────────────────────────────────────────────────────────── */
+
+.scroll {
+  padding: 14px 6px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  overflow-x: auto;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(118px, 1fr));
+  row-gap: 4px;
+}
+
+/* The lists only group their items; the items are grid cells. */
+.actors,
+.messages {
+  display: contents;
+}
+
+.actor {
+  --actor: var(--info);
+  z-index: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-self: center;
+  margin: 0 4px 10px;
+  padding: 6px 10px;
+  border: 1px solid color-mix(in srgb, var(--actor) 45%, var(--border));
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--actor) 10%, var(--surface));
+  line-height: 1.3;
+  text-align: center;
+}
+
+.actor[data-kind='page'] {
+  --actor: var(--accent);
+}
+
+.actor[data-kind='browser'] {
+  --actor: var(--kind-technique);
+}
+
+.actor[data-kind='server'] {
+  --actor: var(--good);
+}
+
+.actor[data-kind='attacker'] {
+  --actor: var(--danger);
+}
+
+.actor[data-kind='proxy'],
+.actor[data-kind='cache'] {
+  --actor: var(--warn);
+}
+
+.actorLabel {
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.actorSub {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  overflow-wrap: anywhere;
+}
+
+.lifeline {
+  justify-self: center;
+  width: 0;
+  border-left: 1px dashed var(--border-strong);
+}
+
+/* ── Messages ──────────────────────────────────────────────────────────────── */
+
+.message {
+  --tone: var(--muted);
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 4px 0;
+  transition: opacity 0.25s ease;
+}
+
+.message[data-kind='preflight'] {
+  --tone: var(--kind-technique);
+}
+
+.message[data-highlight][data-status='ok'] {
+  --tone: var(--accent);
+}
+
+.message[data-status='blocked'] {
+  --tone: var(--bad);
+}
+
+.message[data-status='failed'] {
+  --tone: var(--warn);
+}
+
+.message[data-status='danger'] {
+  --tone: var(--danger);
+}
+
+/* Pending messages keep their space, so the diagram does not jump as it plays. */
+.message[data-state='pending'] {
+  opacity: 0;
+}
+
+.label,
+.detail {
+  max-width: calc(100% - 8px);
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--surface);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 6px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.message[data-state='current'] .label {
+  background: color-mix(in srgb, var(--tone) 14%, var(--surface));
+}
+
+.message:not([data-status='ok']) .labelText {
+  color: var(--tone);
+}
+
+.num {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--tone) 22%, var(--surface-2));
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.status {
+  padding: 0 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tone) 16%, var(--surface));
+  color: var(--tone);
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.detail {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  line-height: 1.35;
+}
+
+/* The arrow runs from the centre of the first column to the centre of the last. */
+.line {
+  position: relative;
+  align-self: stretch;
+  height: 2px;
+  margin: 3px calc(100% / (2 * var(--span)));
+  background: var(--tone);
+}
+
+.message[data-kind='response'] .line,
+.message[data-kind='preflight'][data-dir='left'] .line {
+  background: repeating-linear-gradient(90deg, var(--tone) 0 6px, transparent 6px 10px);
+}
+
+.message[data-highlight] .line {
+  height: 3px;
+}
+
+.line::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-top: 2px solid var(--tone);
+  border-right: 2px solid var(--tone);
+}
+
+.message[data-dir='right'] .line::after {
+  right: 0;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.message[data-dir='left'] .line::after {
+  left: 0;
+  transform: translateY(-50%) rotate(-135deg);
+}
+
+.dot {
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--tone);
+  opacity: 0;
+  transform: translate(-50%, -50%);
+}
+
+/* A message to itself: a box on the actor's lifeline. */
+.message[data-dir='self'] .label {
+  padding: 3px 8px;
+  border: 1px solid color-mix(in srgb, var(--tone) 50%, var(--border));
+}
+
+.message[data-dir='self'][data-kind='note'] .label {
+  border-style: dashed;
+}
+
+/* ── Animation ─────────────────────────────────────────────────────────────── */
+
+.message[data-state='current'][data-dir='right'] .line {
+  animation: reveal-right 0.6s ease-out both;
+}
+
+.message[data-state='current'][data-dir='left'] .line {
+  animation: reveal-left 0.6s ease-out both;
+}
+
+.message[data-state='current'][data-dir='right'] .dot {
+  animation: travel-right 0.6s ease-out both;
+}
+
+.message[data-state='current'][data-dir='left'] .dot {
+  animation: travel-left 0.6s ease-out both;
+}
+
+.message[data-state='current'][data-dir='self'] .label {
+  animation: pop 0.35s ease-out both;
+}
+
+/* Negative insets leave room for the arrowhead, which overhangs the line a little. */
+@keyframes reveal-right {
+  from {
+    clip-path: inset(-8px 100% -8px -8px);
+  }
+  to {
+    clip-path: inset(-8px -8px -8px -8px);
+  }
+}
+
+@keyframes reveal-left {
+  from {
+    clip-path: inset(-8px -8px -8px 100%);
+  }
+  to {
+    clip-path: inset(-8px -8px -8px -8px);
+  }
+}
+
+@keyframes travel-right {
+  from {
+    left: 0;
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  to {
+    left: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes travel-left {
+  from {
+    left: 100%;
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  to {
+    left: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.9);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .message,
+  .message .line,
+  .message .dot,
+  .message .label {
+    transition: none;
+    animation: none !important;
+  }
+}

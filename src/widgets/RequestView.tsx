@@ -3,7 +3,7 @@ import styles from './Widgets.module.css';
 
 type HttpMessage = NonNullable<RequestData['request']>;
 
-function HttpBlock({ title, message }: { title: string; message: HttpMessage }) {
+export function HttpBlock({ title, message }: { title: string; message: HttpMessage }) {
   return (
     <figure className={styles.http}>
       <figcaption className={styles.httpTitle}>{title}</figcaption>

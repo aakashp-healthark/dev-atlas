@@ -48,7 +48,7 @@ export function StepPlayer({
 
   return (
     <LessonFrame ctx={ctx} current={index}>
-      <div className={styles.stage}>
+      <div className={styles.stage} data-wide={step.visual.widget === 'playground' || undefined}>
         <article className={styles.text} style={kindStyle(step.kind)} aria-labelledby="step-title">
           <div className={styles.stepMeta}>
             <span className={styles.kindTag}>{kindLabels[step.kind]}</span>
@@ -110,7 +110,8 @@ export function StepPlayer({
         </article>
 
         <section className={styles.visual} aria-label="Diagram for this step">
-          <VisualStage visual={step.visual} lesson={lesson} />
+          {/* Keyed by step, so animations restart and widget state resets on every step. */}
+          <VisualStage key={index} visual={step.visual} lesson={lesson} />
           <MetricsBar lesson={lesson} step={step} previous={lesson.steps[index - 1]} />
         </section>
 

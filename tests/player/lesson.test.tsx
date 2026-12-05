@@ -57,7 +57,7 @@ describe('app routes', () => {
     expect(
       await screen.findByRole('heading', { level: 2, name: 'What counts as an origin' }),
     ).toBeDefined();
-    expect(screen.getByText('Step 1 of 16')).toBeDefined();
+    expect(screen.getByText('Step 1 of 17')).toBeDefined();
 
     await user.keyboard('{ArrowRight}');
     expect(

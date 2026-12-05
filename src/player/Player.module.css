@@ -248,6 +248,27 @@
   overflow: auto;
 }
 
+/* Steps with a playground stack text, playground and nav, so the playground gets the full width. */
+.stage[data-wide] {
+  grid-template-areas:
+    'text'
+    'visual'
+    'nav';
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto;
+  gap: 24px;
+}
+
+.stage[data-wide] .text {
+  max-width: 72ch;
+}
+
+.stage[data-wide] .visual {
+  position: static;
+  max-height: none;
+  overflow: visible;
+}
+
 .stepMeta {
   display: flex;
   flex-wrap: wrap;

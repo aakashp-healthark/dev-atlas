@@ -10,16 +10,17 @@ Personal, interactive learning platform. Concepts are taught in depth through st
 
 ## Status
 
-M0, M1 and M2 are done: lesson schema, the CORS lesson (status `draft`), and a working app shell with static visuals. Next: M3, the animated sequence diagram, editable request inspector, simulated CORS policy engine, Shiki, and the first Vercel deploy.
+M0 to M3 are done: lesson schema, app shell, and the CORS lesson (status `draft`) with animated sequence diagrams, Shiki code colours and a CORS playground backed by the simulated browser in `src/models/cors/`. The Vercel deploy is postponed. Next: M4, the event loop and rate limiting lessons.
 
 ## Layout
 
 - `src/content/`: schema, subject registry, lessons (data only)
-- `src/engine/`: storage, theme, progress, Markdown subset, hooks
+- `src/engine/`: storage, theme, progress, Markdown subset, hooks, reduced motion, syntax highlighting
+- `src/models/`: simulated browsers, servers and networks (pure functions, unit-tested)
 - `src/player/`: lesson overview, step player, wrap-up
 - `src/widgets/`: one component per visual widget, chosen by `VisualStage`
 - `src/pages/`: home, subject, 404
-- `tests/`: schema, content, engine and player tests
+- `tests/`: schema, content, engine, model, widget and player tests
 
 ## Rules
 

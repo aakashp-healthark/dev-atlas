@@ -28,7 +28,7 @@ Every lesson moves through the same layers:
 
 ## Status
 
-The lesson format and app shell are built, and the first lesson (CORS) is drafted. Diagrams are static for now; animation comes next. See [docs/PLAN.md](docs/PLAN.md) for the curriculum, architecture and milestones, and [docs/lesson-format.md](docs/lesson-format.md) for how lessons are written.
+The lesson format and app shell are built, and the first lesson (CORS) is drafted. Its diagrams are animated, and a playground lets you change a `fetch()` call and the server's CORS headers and watch a simulated browser apply the rules from the Fetch standard. See [docs/PLAN.md](docs/PLAN.md) for the curriculum, architecture and milestones, and [docs/lesson-format.md](docs/lesson-format.md) for how lessons are written.
 
 ## Running it
 
@@ -37,13 +37,13 @@ Requires Node.js 22.22 or later.
 ```
 npm install
 npm run dev        # http://localhost:5173
-npm test           # schema, engine and player tests
+npm test           # schema, model, widget and player tests
 npm run validate   # check lessons only
 ```
 
 ## Stack
 
-Vite, React, TypeScript, zod-validated lesson data, CSS modules, Vitest. Planned: hand-written SVG animation and deployment on Vercel.
+Vite, React, TypeScript, zod-validated lesson data, CSS modules, Shiki, Vitest. Planned: deployment on Vercel.
 
 ## Credits
 

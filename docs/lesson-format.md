@@ -94,6 +94,7 @@ visual: {
 - Statuses: `ok` (default), `blocked` (stopped by the browser), `failed` (an error), `danger` (worked, but should not have).
 - `highlight` marks the messages this step is about.
 - Define shared actors once at the top of the lesson file and reuse them.
+- The diagram plays the messages one at a time, with Play, Step and Show all controls. With reduced motion it shows them all at once. Keep labels short: they wrap inside the span between the two actors.
 
 ### `request`: raw HTTP
 
@@ -122,6 +123,33 @@ visual: { widget: 'code', data: { language: 'ts', code: `...`, highlight: [7, 16
 ```
 
 `highlight` uses 1-based line numbers; the validation test checks they exist. Use a template literal and start the code right after the opening backtick so line numbers match.
+
+### `playground`: an editable simulation
+
+```ts
+visual: {
+  widget: 'playground',
+  data: {
+    model: 'cors',
+    presets: [
+      { label: 'No CORS headers', note: 'What to notice or try', scenario: {} },
+      {
+        label: 'JSON PUT',
+        scenario: {
+          request: { method: 'PUT', contentType: 'application/json' },
+          server: { allowOrigin: 'allowlist', allowMethods: 'GET, POST', allowHeaders: 'content-type' },
+        },
+      },
+    ],
+  },
+}
+```
+
+- `model` picks the simulator. `cors` runs `src/models/cors/`; its scenario fields and defaults are in `src/models/cors/scenario.ts`.
+- A preset is a partial scenario: anything left out takes its default, so `{}` is a complete scenario.
+- `note` tells the reader what to notice or change. Phrase it as a task or a question.
+- Each preset should show something different; the validation test fails if two presets give the same result.
+- Steps with a playground use the full page width. Keep their text short.
 
 New widgets are added to the schema and to `src/widgets/` only when a lesson needs one.
 

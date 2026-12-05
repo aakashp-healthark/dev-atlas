@@ -1,6 +1,6 @@
 # Dev Atlas — Plan
 
-Status: M1 and M2 done; next is M3 (first animated visuals)
+Status: M1, M2 and M3 done (M3 without the deploy); next is M4
 Last updated: 2026-12-03
 First subject: **Web Dev Fundamentals**
 
@@ -225,7 +225,7 @@ Security and protocol demos run against a **simulated browser and network model*
 | UI | React + TypeScript (strict) | Familiar stack; typed lesson data |
 | Routing | React Router | `/:subject/:lesson/:step` deep links (see [decision 0001](decisions/0001-stack-and-structure.md)) |
 | Styling | CSS modules + CSS custom properties | Design tokens, light and dark themes, no heavy framework |
-| Diagrams | Hand-written SVG components + a small `requestAnimationFrame` loop | Full control over animation; no large diagram library |
+| Diagrams | HTML and CSS grid components with CSS animations (see [decision 0002](decisions/0002-visuals-and-cors-model.md)) | Long labels wrap; accessible as text; no diagram library |
 | Code blocks | Shiki | Accurate syntax highlighting |
 | Lesson validation | zod | Schema checks in tests and at build |
 | Search | MiniSearch | Small client-side index built at build time |
@@ -291,13 +291,14 @@ Estimates are in focused working days. Part-time work will stretch the calendar 
 - Exit: the CORS lesson can be read step by step in the browser.
 - Outcome: home, subject, overview, step and wrap-up screens; arrow-key navigation; progress and completion in localStorage; light and dark themes; CI workflow. Visuals are static versions (message list, request view, tables, code listing) driven by the same data M3 will animate. Basic predict questions and the wrap-up were pulled forward because the lesson data already had them.
 
-### M3 — First visuals (4–6 days)
+### M3 — First visuals (done, without the deploy)
 
 - Sequence diagram widget with animated messages.
 - Request inspector widget.
 - Simulated CORS policy engine, with unit tests against the Fetch standard's rules.
 - Predict and quiz, and compare table.
 - Exit: the CORS lesson is fully interactive and the first deploy is live on Vercel.
+- Outcome: animated sequence diagram (play, step, show all, reduced motion); CORS model in `src/models/cors/` with tests for each Fetch rule; a `playground` widget where the reader edits the `fetch()` call and the server's CORS headers and sees the trace, the raw HTTP exchanges and what JavaScript gets, with 8 presets in a new CORS step (17 steps now); Shiki syntax colours. See [decision 0002](decisions/0002-visuals-and-cors-model.md). The Vercel deploy is postponed by choice; `vercel.json` is ready.
 
 ### M4 — Two more widget families (6–9 days)
 

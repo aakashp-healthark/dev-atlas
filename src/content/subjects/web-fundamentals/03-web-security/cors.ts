@@ -27,7 +27,8 @@ const cors: LessonInput = {
     { text: 'Cookies, credentials and the wildcard rule', step: 8 },
     { text: 'The reflected-origin trap, and a safe allowlist', step: 9 },
     { text: 'Debugging errors that only look like CORS errors', step: 12 },
-    { text: 'When to avoid CORS altogether', step: 13 },
+    { text: 'Break and fix CORS in a simulated browser', step: 13 },
+    { text: 'When to avoid CORS altogether', step: 14 },
   ],
   metrics: [
     { key: 'sent', label: 'Request reached server' },
@@ -838,6 +839,90 @@ function corsHeaders(origin: string | null): Record<string, string> {
 
     // ── 13 ─────────────────────────────────────────────────────────────────────
     {
+      kind: 'practice',
+      short: 'Playground',
+      title: 'Try it: break and fix CORS',
+      body: [
+        'Each scenario sets up a `fetch()` call and a server configuration. Change any field and the simulated browser runs the request again, using the rules from the Fetch standard.',
+        'Predict the result before you change a setting. Then open the HTTP exchanges under the diagram to see the exact headers that decided it.',
+      ],
+      callout: {
+        kind: 'tip',
+        text: 'The simulator leaves out the preflight cache, redirects and cookie rules such as `SameSite`. It assumes the API’s session cookie is sent whenever the credentials mode allows it.',
+      },
+      visual: {
+        widget: 'playground',
+        data: {
+          model: 'cors',
+          presets: [
+            {
+              label: 'No CORS headers',
+              note: 'A simple GET from the shop, and a server that sends no CORS headers. Did the request reach the server?',
+              scenario: {},
+            },
+            {
+              label: 'Allow the shop',
+              note: 'The allowlist matches the page origin exactly. Now switch the page origin to http://shop.example.',
+              scenario: { server: { allowOrigin: 'allowlist' } },
+            },
+            {
+              label: 'JSON PUT',
+              note: 'The preflight fails, so the PUT is never sent. Add PUT to Access-Control-Allow-Methods.',
+              scenario: {
+                request: { method: 'PUT', contentType: 'application/json' },
+                server: {
+                  allowOrigin: 'allowlist',
+                  allowMethods: 'GET, POST',
+                  allowHeaders: 'content-type',
+                },
+              },
+            },
+            {
+              label: 'Cookies and *',
+              note: 'The wildcard does not work with credentials. Which Allow-Origin setting fixes it without opening the API to every site?',
+              scenario: {
+                request: { credentials: 'include' },
+                server: { allowOrigin: '*', allowCredentials: true },
+              },
+            },
+            {
+              label: 'Reflected origin',
+              note: 'The attacker’s page reads the user’s orders. Switch Access-Control-Allow-Origin to Allowlist.',
+              scenario: {
+                request: { pageOrigin: 'https://evil.example', credentials: 'include' },
+                server: { allowOrigin: 'reflect', allowCredentials: true },
+              },
+            },
+            {
+              label: 'Auth before CORS',
+              note: 'Preflights carry no credentials, so authentication rejects them with 401. Set the OPTIONS answer to 204.',
+              scenario: {
+                request: { headers: ['authorization'] },
+                server: {
+                  allowOrigin: 'allowlist',
+                  allowHeaders: 'authorization',
+                  optionsStatus: 401,
+                },
+              },
+            },
+            {
+              label: 'Hidden 500',
+              note: 'The real problem is a 500, but the page sees a CORS error. Turn on CORS headers for error responses.',
+              scenario: { server: { allowOrigin: 'allowlist', status: 500, corsOnErrors: false } },
+            },
+            {
+              label: "mode: 'no-cors'",
+              note: 'The request goes out, but the response is opaque. no-cors never makes a response readable.',
+              scenario: { request: { mode: 'no-cors' } },
+            },
+          ],
+        },
+      },
+      sources: ['fetch-cors', 'mdn-cors', 'mdn-cors-errors'],
+    },
+
+    // ── 14 ─────────────────────────────────────────────────────────────────────
+    {
       kind: 'tradeoff',
       short: 'Alternatives',
       title: 'Do you need CORS at all?',
@@ -850,7 +935,7 @@ function corsHeaders(origin: string | null): Record<string, string> {
       sources: ['mdn-cors'],
     },
 
-    // ── 14 ─────────────────────────────────────────────────────────────────────
+    // ── 15 ─────────────────────────────────────────────────────────────────────
     {
       kind: 'practice',
       short: 'In practice',
@@ -914,7 +999,7 @@ export async function handle(req: Request): Promise<Response> {
       sources: ['owasp-html5', 'mdn-cors'],
     },
 
-    // ── 15 ─────────────────────────────────────────────────────────────────────
+    // ── 16 ─────────────────────────────────────────────────────────────────────
     {
       kind: 'recap',
       short: 'Recap',

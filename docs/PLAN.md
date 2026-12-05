@@ -1,7 +1,7 @@
 # Dev Atlas — Plan
 
-Status: planning (no application code yet)
-Last updated: 2026-12-02
+Status: M1 and M2 done; next is M3 (first animated visuals)
+Last updated: 2026-12-03
 First subject: **Web Dev Fundamentals**
 
 ---
@@ -223,7 +223,7 @@ Security and protocol demos run against a **simulated browser and network model*
 |---|---|---|
 | Build | Vite | Fast, simple, already familiar |
 | UI | React + TypeScript (strict) | Familiar stack; typed lesson data |
-| Routing | React Router | `/:subject/:part/:lesson/:step` deep links |
+| Routing | React Router | `/:subject/:lesson/:step` deep links (see [decision 0001](decisions/0001-stack-and-structure.md)) |
 | Styling | CSS modules + CSS custom properties | Design tokens, light and dark themes, no heavy framework |
 | Diagrams | Hand-written SVG components + a small `requestAnimationFrame` loop | Full control over animation; no large diagram library |
 | Code blocks | Shiki | Accurate syntax highlighting |
@@ -252,7 +252,8 @@ dev-atlas/
       schema.ts
       subjects/
         web-fundamentals/
-          subject.ts
+          outline.ts         parts and lesson titles
+          index.ts           loaders for written lessons
           01-how-the-web-works/
           02-the-browser/
           03-web-security/
@@ -274,19 +275,21 @@ Estimates are in focused working days. Part-time work will stretch the calendar 
 - graphify: `.graphifyignore`, CLAUDE.md section, post-commit hook
 - This plan
 
-### M1 — Lesson format (1–2 days)
+### M1 — Lesson format (done)
 
 - Finalise the schema in section 3.4 and write `docs/lesson-format.md`.
 - Write the **CORS** lesson as data only, with no UI, to stress-test the schema.
 - Exit: the CORS lesson file passes schema validation and reads well as plain data.
+- Outcome: schema in `src/content/schema.ts`; guide in [lesson-format.md](lesson-format.md); CORS lesson with 16 steps, 8 predict questions, 5 alternatives, 6 review cards and 10 sources, status `draft`.
 
-### M2 — Engine skeleton (4–6 days)
+### M2 — Engine skeleton (done)
 
 - Scaffold Vite, React and TypeScript; lint, format and test setup; CI.
 - App shell: subject, part and lesson navigation; layout; light and dark themes.
 - Step player with text, callouts, changes list and metrics panel. Visuals are placeholders.
 - Progress store in localStorage.
 - Exit: the CORS lesson can be read step by step in the browser.
+- Outcome: home, subject, overview, step and wrap-up screens; arrow-key navigation; progress and completion in localStorage; light and dark themes; CI workflow. Visuals are static versions (message list, request view, tables, code listing) driven by the same data M3 will animate. Basic predict questions and the wrap-up were pulled forward because the lesson data already had them.
 
 ### M3 — First visuals (4–6 days)
 

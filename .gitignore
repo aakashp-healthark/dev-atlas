@@ -40,6 +40,9 @@ pnpm-debug.log*
 # graphify output (rebuilt locally by the post-commit hook)
 graphify-out/
 
+# Local editor-plugin caches
+.impeccable/
+
 # Claude Code settings: graphify writes machine-specific hook paths here
 .claude/settings.json
 .claude/settings.local.json

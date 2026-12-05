@@ -1,0 +1,6 @@
+dist
+coverage
+graphify-out
+.impeccable
+package-lock.json
+*.md

@@ -5,11 +5,21 @@ Personal, interactive learning platform. Concepts are taught in depth through st
 ## Read first
 
 - [docs/PLAN.md](docs/PLAN.md): goals, principles, curriculum, lesson schema, widget catalogue, stack, milestones.
-- `docs/lesson-format.md` (created in milestone M1): the authoritative lesson schema and authoring guide.
+- [docs/lesson-format.md](docs/lesson-format.md): how to write a lesson. The schema in `src/content/schema.ts` is the source of truth.
+- [docs/decisions/](docs/decisions/): why each dependency and structural choice was made.
 
 ## Status
 
-Milestone M0 (repository and plan) is done. No application code yet. Next: M1, finalise the lesson schema and write the CORS lesson as data only.
+M0, M1 and M2 are done: lesson schema, the CORS lesson (status `draft`), and a working app shell with static visuals. Next: M3, the animated sequence diagram, editable request inspector, simulated CORS policy engine, Shiki, and the first Vercel deploy.
+
+## Layout
+
+- `src/content/`: schema, subject registry, lessons (data only)
+- `src/engine/`: storage, theme, progress, Markdown subset, hooks
+- `src/player/`: lesson overview, step player, wrap-up
+- `src/widgets/`: one component per visual widget, chosen by `VisualStage`
+- `src/pages/`: home, subject, 404
+- `tests/`: schema, content, engine and player tests
 
 ## Rules
 
@@ -23,7 +33,13 @@ Milestone M0 (repository and plan) is done. No application code yet. Next: M1, f
 
 ## Commands
 
-Added once the app is scaffolded in milestone M2.
+- `npm run dev`: dev server
+- `npm run validate`: check every lesson against the schema and outline
+- `npm test`: all tests
+- `npm run lint`, `npm run typecheck`, `npm run format:check`: the CI checks
+- `npm run build`: production build into `dist/`
+
+Lessons load with React's `use()`, which suspends. In component tests, render inside `await act(async () => …)` or the lesson never resumes (see `tests/player/lesson.test.tsx`).
 
 ## graphify
 

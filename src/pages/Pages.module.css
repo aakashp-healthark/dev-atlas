@@ -1,0 +1,182 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.narrow {
+  gap: 16px;
+  max-width: 640px;
+  padding-top: 48px;
+}
+
+.pageTitle {
+  font-size: clamp(1.75rem, 3vw, 2.4rem);
+}
+
+.sectionTitle {
+  margin-bottom: 16px;
+  font-size: 1.25rem;
+}
+
+/* Home */
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px 0 8px;
+}
+
+.heroTitle {
+  max-width: 20ch;
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  letter-spacing: -0.025em;
+}
+
+.cardGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.cardGrid > li {
+  display: flex;
+}
+
+.card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  text-decoration: none;
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
+}
+
+a.card:hover {
+  border-color: var(--accent);
+  color: var(--text);
+  transform: translateY(-1px);
+}
+
+.card h3 {
+  font-size: 1.15rem;
+}
+
+.card p {
+  color: var(--muted);
+}
+
+.cardMeta {
+  margin-top: auto;
+  padding-top: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.cardPlanned {
+  border-style: dashed;
+  background: transparent;
+  box-shadow: none;
+}
+
+.cardPlanned h3 {
+  color: var(--muted);
+}
+
+/* Subject */
+
+.subjectHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.stats {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.part {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.partHeader {
+  display: flex;
+  gap: 16px;
+  align-items: baseline;
+}
+
+.partHeader h2 {
+  font-size: 1.3rem;
+}
+
+.partHeader p {
+  color: var(--muted);
+}
+
+.partNum {
+  color: var(--faint);
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.lessonList {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  list-style: none;
+  overflow: hidden;
+}
+
+.lessonList > li + li {
+  border-top: 1px solid var(--border);
+}
+
+.lessonRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 18px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+a.lessonRow:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.lessonPlanned {
+  color: var(--faint);
+}
+
+.lessonNum {
+  width: 2ch;
+  color: var(--faint);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  text-align: right;
+}
+
+.lessonTitle {
+  flex: 1;
+  font-weight: 500;
+}

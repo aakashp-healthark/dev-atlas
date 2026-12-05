@@ -8,7 +8,7 @@ Each concept is taught in depth: you step through animated diagrams, predict wha
 
 | Subject | Status |
 |---|---|
-| Web Dev Fundamentals | Planning |
+| Web Dev Fundamentals | In progress: 1 of 41 lessons drafted (CORS) |
 | System Design | Later |
 | DevOps | Later |
 | AI / ML | Later |
@@ -28,11 +28,22 @@ Every lesson moves through the same layers:
 
 ## Status
 
-Planning. No application code yet. See [docs/PLAN.md](docs/PLAN.md) for the curriculum, lesson format, architecture and milestones.
+The lesson format and app shell are built, and the first lesson (CORS) is drafted. Diagrams are static for now; animation comes next. See [docs/PLAN.md](docs/PLAN.md) for the curriculum, architecture and milestones, and [docs/lesson-format.md](docs/lesson-format.md) for how lessons are written.
 
-## Planned stack
+## Running it
 
-Vite, React, TypeScript, hand-written SVG animation, zod-validated lesson data, Vitest, deployed on Vercel.
+Requires Node.js 22.22 or later.
+
+```
+npm install
+npm run dev        # http://localhost:5173
+npm test           # schema, engine and player tests
+npm run validate   # check lessons only
+```
+
+## Stack
+
+Vite, React, TypeScript, zod-validated lesson data, CSS modules, Vitest. Planned: hand-written SVG animation and deployment on Vercel.
 
 ## Credits
 

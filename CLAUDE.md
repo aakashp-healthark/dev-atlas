@@ -10,7 +10,7 @@ Personal, interactive learning platform. Concepts are taught in depth through st
 
 ## Status
 
-M0 to M3 are done: lesson schema, app shell, and the CORS lesson (status `draft`) with animated sequence diagrams, Shiki code colours and a CORS playground backed by the simulated browser in `src/models/cors/`. The Vercel deploy is postponed. Next: M4, the event loop and rate limiting lessons.
+M0 to M3 are done: lesson schema, app shell, and the CORS lesson (status `draft`) with animated sequence diagrams, Shiki code colours and a CORS playground backed by the simulated browser in `src/models/cors/`. Deployed at https://dev-atlas-nine.vercel.app (Vercel, production from `main`). Next: M4, the event loop and rate limiting lessons.
 
 ## Layout
 
@@ -30,6 +30,7 @@ M0 to M3 are done: lesson schema, app shell, and the CORS lesson (status `draft`
 - **Build widgets only when a lesson needs them.** No speculative engine features.
 - **Sources.** Every lesson step that makes a factual claim links to a primary source (MDN, WHATWG, IETF RFC, OWASP, official docs).
 - **Simulated network.** Security and protocol demos run against simulated browser and network models in `src/models/`, covered by unit tests.
+- **Security headers.** `vercel.json` sets a strict CSP (no `unsafe-inline`, no `unsafe-eval`). Editing the inline script in `index.html` needs a new hash there; `tests/deploy/headers.test.ts` checks it.
 - **Stack.** Vite, React, TypeScript (strict), CSS modules with CSS custom properties, Vitest. Do not add dependencies without a reason recorded in `docs/decisions/`.
 
 ## Commands

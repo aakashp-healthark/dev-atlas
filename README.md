@@ -2,6 +2,8 @@
 
 Interactive, visual courses for learning how software really works.
 
+Live: https://dev-atlas-nine.vercel.app
+
 Each concept is taught in depth: you step through animated diagrams, predict what happens before it happens, run attacks against toggleable defences, and compare the alternatives with their trade-offs.
 
 ## Subjects

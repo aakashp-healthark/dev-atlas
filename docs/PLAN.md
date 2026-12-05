@@ -1,6 +1,6 @@
 # Dev Atlas — Plan
 
-Status: M1, M2 and M3 done (M3 without the deploy); next is M4
+Status: M1, M2 and M3 done, deployed at https://dev-atlas-nine.vercel.app; next is M4
 Last updated: 2026-12-03
 First subject: **Web Dev Fundamentals**
 
@@ -291,14 +291,14 @@ Estimates are in focused working days. Part-time work will stretch the calendar 
 - Exit: the CORS lesson can be read step by step in the browser.
 - Outcome: home, subject, overview, step and wrap-up screens; arrow-key navigation; progress and completion in localStorage; light and dark themes; CI workflow. Visuals are static versions (message list, request view, tables, code listing) driven by the same data M3 will animate. Basic predict questions and the wrap-up were pulled forward because the lesson data already had them.
 
-### M3 — First visuals (done, without the deploy)
+### M3 — First visuals (done)
 
 - Sequence diagram widget with animated messages.
 - Request inspector widget.
 - Simulated CORS policy engine, with unit tests against the Fetch standard's rules.
 - Predict and quiz, and compare table.
 - Exit: the CORS lesson is fully interactive and the first deploy is live on Vercel.
-- Outcome: animated sequence diagram (play, step, show all, reduced motion); CORS model in `src/models/cors/` with tests for each Fetch rule; a `playground` widget where the reader edits the `fetch()` call and the server's CORS headers and sees the trace, the raw HTTP exchanges and what JavaScript gets, with 8 presets in a new CORS step (17 steps now); Shiki syntax colours. See [decision 0002](decisions/0002-visuals-and-cors-model.md). The Vercel deploy is postponed by choice; `vercel.json` is ready.
+- Outcome: animated sequence diagram (play, step, show all, reduced motion); CORS model in `src/models/cors/` with tests for each Fetch rule; a `playground` widget where the reader edits the `fetch()` call and the server's CORS headers and sees the trace, the raw HTTP exchanges and what JavaScript gets, with 8 presets in a new CORS step (17 steps now); Shiki syntax colours. See [decision 0002](decisions/0002-visuals-and-cors-model.md). Deployed to Vercel at https://dev-atlas-nine.vercel.app with a strict Content-Security-Policy and other security headers; see [decision 0003](decisions/0003-hosting-and-headers.md).
 
 ### M4 — Two more widget families (6–9 days)
 

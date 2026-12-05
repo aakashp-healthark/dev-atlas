@@ -1,0 +1,285 @@
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── Controls: one row above the chart ─────────────────────────────────────── */
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.control {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* Two columns, but only when the grid has at least two. */
+@container (min-width: 420px) {
+  .controlWide {
+    grid-column: span 2;
+  }
+}
+
+/* ── Stats ─────────────────────────────────────────────────────────────────── */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.stat {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.stat dt {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 650;
+}
+
+.stat dd {
+  margin: 2px 0 0;
+  font-size: 1.25rem;
+  font-weight: 650;
+}
+
+.statNote {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.statFlag {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--bad-soft);
+  color: var(--bad);
+  font-size: 0.72rem;
+  font-weight: 700;
+  vertical-align: 2px;
+}
+
+/* ── Legend ────────────────────────────────────────────────────────────────── */
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ── Chart ─────────────────────────────────────────────────────────────────── */
+
+.chart {
+  position: relative;
+  padding: 10px 0 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.chart:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.chart svg {
+  display: block;
+  touch-action: pan-y;
+}
+
+.grid {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.windowEdge {
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+
+.baseline {
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+
+.axisLabel {
+  fill: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Marks carry a 2px ring in the surface colour, so overlapping marks stay readable. */
+.allowed {
+  fill: var(--viz-allowed);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+.delayed line {
+  stroke: var(--viz-allowed);
+  stroke-width: 1.5;
+  opacity: 0.55;
+}
+
+.delayed circle {
+  fill: var(--surface);
+  stroke: var(--viz-allowed);
+  stroke-width: 2;
+}
+
+.delayed .done {
+  fill: var(--viz-allowed);
+  stroke: none;
+}
+
+.rejected path {
+  fill: none;
+  stroke: var(--viz-rejected);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.rejected .ring {
+  stroke: var(--surface);
+  stroke-width: 5;
+}
+
+.allowed[data-active],
+.delayed[data-active] circle:first-of-type {
+  stroke: var(--text);
+}
+
+.rejected[data-active] .ring {
+  stroke: var(--text);
+  stroke-width: 6;
+  opacity: 0.25;
+}
+
+.level {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.limitLine {
+  stroke: var(--muted);
+  stroke-width: 1;
+  stroke-dasharray: 5 4;
+}
+
+.crosshair {
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+
+.tooltip {
+  position: absolute;
+  z-index: 2;
+  padding: 5px 9px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+}
+
+/* The marks draw in from left to right, like time passing. */
+.reveal {
+  animation: reveal 1.6s ease-out both;
+}
+
+@keyframes reveal {
+  from {
+    clip-path: inset(-10px 100% -10px 0);
+  }
+  to {
+    clip-path: inset(-10px -10px -10px 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    animation: none;
+  }
+}
+
+/* ── Table view ────────────────────────────────────────────────────────────── */
+
+.tableWrap {
+  max-height: 320px;
+  margin: 0 12px 12px;
+  overflow: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  color: var(--muted);
+  font-weight: 650;
+}
+
+/* ── Response for the selected request ─────────────────────────────────────── */
+
+.response {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.responseNote {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}

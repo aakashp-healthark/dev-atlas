@@ -6,6 +6,7 @@ const webFundamentals: SubjectDefinition = {
   /** One entry per written lesson. Lessons without an entry are shown as planned. */
   loaders: {
     cors: () => import('./03-web-security/cors'),
+    'rate-limiting': () => import('./05-apis-backend/rate-limiting'),
   },
 };
 

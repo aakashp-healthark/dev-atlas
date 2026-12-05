@@ -151,6 +151,56 @@ visual: {
 - Each preset should show something different; the validation test fails if two presets give the same result.
 - Steps with a playground use the full page width. Keep their text short.
 
+### `simulator`: requests over time
+
+```ts
+visual: {
+  widget: 'simulator',
+  data: {
+    model: 'rate-limit',
+    controls: ['algorithm', 'traffic'],
+    presets: [
+      {
+        label: 'Sliding log',
+        note: 'What to notice or try',
+        scenario: { algorithm: 'sliding-log', limit: 10, windowSeconds: 10, traffic: 'boundary' },
+      },
+    ],
+  },
+}
+```
+
+- `model: 'rate-limit'` runs `src/models/rate-limit/`; scenario fields and defaults are in `scenario.ts`. As with the playground, a preset is a partial scenario and each preset must give a different result.
+- `controls` lists the settings the reader may change: `algorithm`, `limit`, `windowSeconds`, `burst`, `traffic`, `rate`, `instances`, `store`. Leave it out to show them all. Show only the ones the step is about.
+- Traffic is deterministic, so any number the step's text or `predict` states can be checked in a test. Add one to `tests/content/` when you do.
+- Steps with a simulator use the full page width.
+
+### `scene`: where requests go
+
+```ts
+visual: {
+  widget: 'scene',
+  data: {
+    columns: 4,
+    rows: 3,
+    nodes: [
+      { id: 'app', label: 'Mobile app', kind: 'client', col: 0, row: 0 },
+      { id: 'edge', label: 'CDN / WAF', sub: 'per IP', kind: 'edge', col: 1, row: 1 },
+      { id: 'api', label: 'API', kind: 'server', col: 3, row: 1 },
+    ],
+    links: [{ from: 'app', to: 'edge' }, { from: 'edge', to: 'api' }],
+    flows: [
+      { path: ['app', 'edge', 'api'], label: 'A normal request' },
+      { path: ['app', 'edge'], label: 'Over the limit', status: 'blocked', start: 1.2 },
+    ],
+  },
+}
+```
+
+- `kind` sets a node's look: `client`, `attacker`, `edge`, `gateway`, `server`, `store`. `col` and `row` count from 0.
+- A flow is one request travelling along `path`. `status` is `ok` (default), `blocked`, `failed`, or `danger` (gets through but should not). `start` delays it, in seconds, within the loop.
+- Each flow's `label` is also listed as text below the scene, so write it as a short description of the request.
+
 New widgets are added to the schema and to `src/widgets/` only when a lesson needs one.
 
 ## Text: the Markdown subset

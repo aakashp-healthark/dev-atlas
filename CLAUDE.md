@@ -10,7 +10,7 @@ Personal, interactive learning platform. Concepts are taught in depth through st
 
 ## Status
 
-M0 to M3 are done: lesson schema, app shell, and the CORS lesson (status `draft`) with animated sequence diagrams, Shiki code colours and a CORS playground backed by the simulated browser in `src/models/cors/`. Deployed at https://dev-atlas-nine.vercel.app (Vercel, production from `main`). Next: M4, the event loop and rate limiting lessons.
+M0 to M3 are done: lesson schema, app shell, and the CORS lesson (status `draft`) with animated sequence diagrams, Shiki code colours and a CORS playground backed by the simulated browser in `src/models/cors/`. Deployed at https://dev-atlas-nine.vercel.app (Vercel, production from `main`). M4 in progress: the rate limiting lesson (draft) with the `simulator` widget backed by `src/models/rate-limit/` and the `scene` widget is done; the event loop lesson and code tracer are next.
 
 ## Layout
 

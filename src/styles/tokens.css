@@ -42,6 +42,10 @@
   --kind-insight: #0d7f80;
   --kind-practice: #46505f;
   --kind-quiz: #b8400c;
+
+  /* Chart marks: allowed vs rejected. Checked for colour-blind separation on this surface. */
+  --viz-allowed: #3355d6;
+  --viz-rejected: #c12f2f;
   --kind-recap: #6b7383;
 
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -101,6 +105,9 @@
     --kind-insight: #4cc7c7;
     --kind-practice: #b3bac6;
     --kind-quiz: #f39a62;
+
+    --viz-allowed: #7a8ff5;
+    --viz-rejected: #ec6d6d;
     --kind-recap: #9aa1ad;
 
     --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 2px 8px rgb(0 0 0 / 25%);
@@ -146,6 +153,9 @@
   --kind-insight: #4cc7c7;
   --kind-practice: #b3bac6;
   --kind-quiz: #f39a62;
+
+  --viz-allowed: #7a8ff5;
+  --viz-rejected: #ec6d6d;
   --kind-recap: #9aa1ad;
 
   --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 2px 8px rgb(0 0 0 / 25%);

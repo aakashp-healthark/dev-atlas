@@ -10,7 +10,7 @@ Each concept is taught in depth: you step through animated diagrams, predict wha
 
 | Subject | Status |
 |---|---|
-| Web Dev Fundamentals | In progress: 1 of 41 lessons drafted (CORS) |
+| Web Dev Fundamentals | In progress: 2 of 41 lessons drafted (CORS, rate limiting) |
 | System Design | Later |
 | DevOps | Later |
 | AI / ML | Later |
@@ -30,7 +30,7 @@ Every lesson moves through the same layers:
 
 ## Status
 
-The lesson format and app shell are built, and the first lesson (CORS) is drafted. Its diagrams are animated, and a playground lets you change a `fetch()` call and the server's CORS headers and watch a simulated browser apply the rules from the Fetch standard. See [docs/PLAN.md](docs/PLAN.md) for the curriculum, architecture and milestones, and [docs/lesson-format.md](docs/lesson-format.md) for how lessons are written.
+The lesson format and app shell are built, and two lessons are drafted. Its diagrams are animated, and a playground lets you change a `fetch()` call and the server's CORS headers and watch a simulated browser apply the rules from the Fetch standard. The second lesson (rate limiting) has a simulator that runs five limiting algorithms against different traffic and shows every request's fate and the response it gets. See [docs/PLAN.md](docs/PLAN.md) for the curriculum, architecture and milestones, and [docs/lesson-format.md](docs/lesson-format.md) for how lessons are written.
 
 ## Running it
 

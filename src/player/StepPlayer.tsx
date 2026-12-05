@@ -13,6 +13,9 @@ import styles from './Player.module.css';
 import { PredictCard } from './PredictCard';
 import type { LessonContext } from './types';
 
+/** Interactive widgets that need the full page width. */
+const wideWidgets = new Set(['playground', 'simulator']);
+
 const calloutLabels = { warn: 'Watch out', tip: 'Tip', insight: 'Insight' } as const;
 const changeSymbols = { '+': '+', '-': '−', '~': '~' } as const;
 
@@ -48,7 +51,7 @@ export function StepPlayer({
 
   return (
     <LessonFrame ctx={ctx} current={index}>
-      <div className={styles.stage} data-wide={step.visual.widget === 'playground' || undefined}>
+      <div className={styles.stage} data-wide={wideWidgets.has(step.visual.widget) || undefined}>
         <article className={styles.text} style={kindStyle(step.kind)} aria-labelledby="step-title">
           <div className={styles.stepMeta}>
             <span className={styles.kindTag}>{kindLabels[step.kind]}</span>

@@ -6,6 +6,7 @@
  */
 import { z } from 'zod';
 import { CorsScenarioSchema } from '../models/cors/scenario';
+import { RateLimitScenarioSchema, rateLimitControls } from '../models/rate-limit/scenario';
 
 // ── Primitives ────────────────────────────────────────────────────────────────
 
@@ -175,6 +176,61 @@ export const CodeDataSchema = z.object({
   caption: z.string().optional(),
 });
 
+export const sceneNodeKinds = ['client', 'attacker', 'edge', 'gateway', 'server', 'store'] as const;
+
+/** Boxes on a grid, links between them, and requests that travel along paths. */
+export const SceneDataSchema = z
+  .object({
+    columns: z.number().int().min(2).max(6),
+    rows: z.number().int().min(1).max(5),
+    nodes: z
+      .array(
+        z.object({
+          id: Id,
+          label: Text,
+          sub: z.string().optional(),
+          kind: z.enum(sceneNodeKinds),
+          /** 0-based grid position. */
+          col: z.number().int().nonnegative(),
+          row: z.number().int().nonnegative(),
+        }),
+      )
+      .min(2),
+    links: z.array(z.object({ from: Id, to: Id })).default([]),
+    flows: z
+      .array(
+        z.object({
+          /** Node ids, in the order the request visits them. */
+          path: z.array(Id).min(2),
+          label: Text,
+          status: z.enum(['ok', 'blocked', 'failed', 'danger']).default('ok'),
+          /** Seconds into each animation cycle when this request starts. */
+          start: z.number().nonnegative().default(0),
+        }),
+      )
+      .min(1),
+  })
+  .superRefine((scene, ctx) => {
+    const ids = new Set(scene.nodes.map((n) => n.id));
+    scene.nodes.forEach((n, i) => {
+      if (n.col >= scene.columns || n.row >= scene.rows) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `node "${n.id}" is outside the ${scene.columns} × ${scene.rows} grid`,
+          path: ['nodes', i],
+        });
+      }
+    });
+    const check = (id: string, path: (string | number)[]) => {
+      if (!ids.has(id)) ctx.addIssue({ code: 'custom', message: `unknown node "${id}"`, path });
+    };
+    scene.links.forEach((l, i) => {
+      check(l.from, ['links', i, 'from']);
+      check(l.to, ['links', i, 'to']);
+    });
+    scene.flows.forEach((f, i) => f.path.forEach((id, j) => check(id, ['flows', i, 'path', j])));
+  });
+
 /** An editable simulation. `model` picks the simulator; presets are starting scenarios. */
 export const PlaygroundDataSchema = z.discriminatedUnion('model', [
   z.object({
@@ -192,12 +248,31 @@ export const PlaygroundDataSchema = z.discriminatedUnion('model', [
   }),
 ]);
 
+/** A time-based simulation with live metrics. `controls` lists the fields the reader may change. */
+export const SimulatorDataSchema = z.discriminatedUnion('model', [
+  z.object({
+    model: z.literal('rate-limit'),
+    presets: z
+      .array(
+        z.object({
+          label: Text.max(32),
+          note: z.string().optional(),
+          scenario: RateLimitScenarioSchema,
+        }),
+      )
+      .min(1),
+    controls: z.array(z.enum(rateLimitControls)).default([...rateLimitControls]),
+  }),
+]);
+
 export const VisualSchema = z.discriminatedUnion('widget', [
   z.object({ widget: z.literal('sequence'), data: SequenceDataSchema }),
   z.object({ widget: z.literal('request'), data: RequestDataSchema }),
   z.object({ widget: z.literal('compare'), data: CompareDataSchema }),
   z.object({ widget: z.literal('code'), data: CodeDataSchema }),
   z.object({ widget: z.literal('playground'), data: PlaygroundDataSchema }),
+  z.object({ widget: z.literal('simulator'), data: SimulatorDataSchema }),
+  z.object({ widget: z.literal('scene'), data: SceneDataSchema }),
 ]);
 
 // ── Step and lesson ───────────────────────────────────────────────────────────
@@ -351,6 +426,8 @@ export type RequestData = z.output<typeof RequestDataSchema>;
 export type CompareData = z.output<typeof CompareDataSchema>;
 export type CodeData = z.output<typeof CodeDataSchema>;
 export type PlaygroundData = z.output<typeof PlaygroundDataSchema>;
+export type SimulatorData = z.output<typeof SimulatorDataSchema>;
+export type SceneData = z.output<typeof SceneDataSchema>;
 export type Alternative = z.output<typeof AlternativeSchema>;
 export type Source = z.output<typeof SourceSchema>;
 

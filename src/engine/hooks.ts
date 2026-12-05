@@ -17,7 +17,9 @@ export function useArrowNavigation(prev: string | undefined, next: string | unde
   const navigate = useNavigate();
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
+      // Widgets that use the arrow keys themselves (such as a chart) call preventDefault.
       if (
+        event.defaultPrevented ||
         event.altKey ||
         event.ctrlKey ||
         event.metaKey ||

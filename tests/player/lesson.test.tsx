@@ -47,17 +47,19 @@ describe('app routes', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: /Cross-Origin Resource Sharing/ }),
     ).toBeDefined();
-    expect(screen.getByRole('link', { name: 'Start lesson →' })).toBeDefined();
+    expect(screen.getByRole('link', { name: 'Start' })).toBeDefined();
     expect(screen.getByRole('link', { name: /The reflected-origin trap/ })).toBeDefined();
+    expect(screen.getByRole('navigation', { name: 'Contents' })).toBeDefined();
   });
 
   it('plays a step and moves on with the arrow key', async () => {
     const user = userEvent.setup();
     await renderAt('/web-fundamentals/cors/1');
     expect(
-      await screen.findByRole('heading', { level: 2, name: 'What counts as an origin' }),
+      await screen.findByRole('heading', { level: 2, name: /What counts as an origin/ }),
     ).toBeDefined();
-    expect(screen.getByText('Step 1 of 17')).toBeDefined();
+    expect(screen.getAllByText(/Step 1 of 17/).length).toBeGreaterThan(0);
+    expect(await screen.findByText(/^Figure 1:/)).toBeDefined();
 
     await user.keyboard('{ArrowRight}');
     expect(
@@ -68,7 +70,7 @@ describe('app routes', () => {
   it('reveals the answer to a prediction', async () => {
     const user = userEvent.setup();
     await renderAt('/web-fundamentals/cors/1');
-    await user.click(await screen.findByRole('button', { name: 'No, the host is different' }));
+    await user.click(await screen.findByRole('button', { name: /No, the host is different/ }));
     expect(screen.getByText('Correct.')).toBeDefined();
   });
 
@@ -76,17 +78,17 @@ describe('app routes', () => {
     const user = userEvent.setup();
     await renderAt('/web-fundamentals/cors/wrap-up');
     await user.click(await screen.findByRole('button', { name: 'Mark lesson complete' }));
-    expect(screen.getAllByText('Completed').length).toBeGreaterThan(0);
+    expect(screen.getByText(/Completed on/)).toBeDefined();
   });
 
   it('redirects an out-of-range step to the overview', async () => {
     await renderAt('/web-fundamentals/cors/99');
-    expect(await screen.findByRole('link', { name: 'Start lesson →' })).toBeDefined();
+    expect(await screen.findByRole('link', { name: 'Start' })).toBeDefined();
   });
 
   it('shows a planned lesson as not written yet', async () => {
     await renderAt('/web-fundamentals/dns');
-    expect(screen.getByText('This lesson is planned but not written yet.')).toBeDefined();
+    expect(screen.getByText(/This lesson is planned but not written yet\./)).toBeDefined();
   });
 
   it('shows 404 for unknown pages', async () => {

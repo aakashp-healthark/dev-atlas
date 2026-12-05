@@ -4,7 +4,7 @@ Interactive, visual courses for learning how software really works.
 
 Live: https://dev-atlas-nine.vercel.app
 
-Each concept is taught in depth: you step through animated diagrams, predict what happens before it happens, run attacks against toggleable defences, and compare the alternatives with their trade-offs.
+Each lesson is built around one live simulation. You play it, change its settings, predict what happens next, and read short steps that tell you what to watch, with the full detail one click away.
 
 ## Subjects
 
@@ -30,7 +30,7 @@ Every lesson moves through the same layers:
 
 ## Status
 
-The lesson format and app shell are built, and two lessons are drafted. Its diagrams are animated, and a playground lets you change a `fetch()` call and the server's CORS headers and watch a simulated browser apply the rules from the Fetch standard. The second lesson (rate limiting) has a simulator that runs five limiting algorithms against different traffic and shows every request's fate and the response it gets. See [docs/PLAN.md](docs/PLAN.md) for the curriculum, architecture and milestones, and [docs/lesson-format.md](docs/lesson-format.md) for how lessons are written.
+The app shell and two lessons are drafted. Every lesson page is set like a standards document: a contents tree on the left, the lesson's live figure in the middle, and the step's words on the right. The CORS lesson plays a simulated browser applying the Fetch standard to a `fetch()` call and the server's headers. The rate limiting lesson runs five limiting algorithms against different traffic, across one or several servers, and shows every request's fate and the response it gets. See [docs/PLAN.md](docs/PLAN.md) for the curriculum, architecture and milestones, and [docs/lesson-format.md](docs/lesson-format.md) for how lessons are written.
 
 ## Running it
 
@@ -45,8 +45,8 @@ npm run validate   # check lessons only
 
 ## Stack
 
-Vite, React, TypeScript, zod-validated lesson data, CSS modules, Shiki, Vitest. Planned: deployment on Vercel.
+Vite, React, TypeScript, zod-validated lesson data, CSS modules, Shiki, self-hosted Source Serif 4 and JetBrains Mono, Vitest. Deployed on Vercel.
 
 ## Credits
 
-The step-through, animated-diagram format is inspired by [Designed to Scale](https://designed-to-scale.vercel.app/), an interactive system design course. All text, visuals and code in this repository are original.
+The three-panel, simulation-first lesson format is inspired by [Designed to Scale](https://designed-to-scale.vercel.app/), an interactive system design course. All text, visuals and code in this repository are original.

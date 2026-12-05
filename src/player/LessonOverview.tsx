@@ -1,99 +1,105 @@
+import { Suspense } from 'react';
 import { Link } from 'react-router';
-import { lessonPath, stepPath, subjectPath } from '../app/paths';
-import { isWritten, locateLesson } from '../content/registry';
+import { kindLabels } from '../app/kinds';
+import { lessonCode } from '../app/numbering';
+import { stepPath } from '../app/paths';
 import { useDocumentTitle } from '../engine/hooks';
 import { useProgress } from '../engine/progress';
-import ui from '../styles/ui.module.css';
-import styles from './Player.module.css';
+import { Icon } from '../ui/Icon';
+import { figures } from './figures';
+import styles from './Lesson.module.css';
+import { LessonHeader } from './LessonHeader';
+import { LessonShell } from './LessonShell';
+import { References } from './References';
 import type { LessonContext } from './types';
 
-const levelLabels = {
-  beginner: 'Beginner',
-  intermediate: 'Intermediate',
-  advanced: 'Advanced',
-} as const;
+const noop = () => {};
 
 export function LessonOverview({ ctx }: { ctx: LessonContext }) {
-  const { subject, location, lesson } = ctx;
+  const { subject, lesson } = ctx;
   const sid = subject.outline.id;
   const entry = useProgress()[ctx.progressKey];
+  const visited = new Set(entry?.visited ?? []);
+  const code = lessonCode(subject, lesson.id) ?? '';
   useDocumentTitle(lesson.title);
 
-  const started = entry !== undefined && entry.visited.length > 0;
+  const started = visited.size > 0;
   const resume = Math.min(entry?.lastStep ?? 0, lesson.steps.length - 1);
+  const first = lesson.steps[0];
+  const Figure = figures[lesson.figure.model];
+  const start = {
+    to: stepPath(sid, lesson.id, started ? resume : 0),
+    label: started ? `Continue at step ${resume + 1}` : 'Start',
+  };
 
-  return (
-    <div className={styles.overview}>
-      <nav className={ui.breadcrumb} aria-label="Breadcrumb">
-        <Link to="/">Home</Link>
-        <span aria-hidden="true">/</span>
-        <Link to={subjectPath(sid)}>{subject.outline.title}</Link>
-      </nav>
+  const main = (
+    <>
+      <LessonHeader ctx={ctx} />
+      {first?.figure && (
+        <Suspense fallback={<p className={styles.loading}>Loading the figure…</p>}>
+          <Figure
+            input={first.figure.state}
+            controls={[]}
+            onChange={noop}
+            caption={{ number: '1', text: first.figure.caption }}
+          />
+        </Suspense>
+      )}
 
-      <header className={styles.overviewHeader}>
-        <p className={ui.eyebrow}>
-          Lesson {location.number} · {location.part.title}
-        </p>
-        <h1 className={styles.overviewTitle}>{lesson.title}</h1>
-        <p className={ui.lead}>{lesson.summary}</p>
-        <ul className={styles.metaList} aria-label="About this lesson">
-          <li className={ui.badge}>{levelLabels[lesson.level]}</li>
-          <li className={ui.badge}>{lesson.minutes} min</li>
-          <li className={ui.badge}>{lesson.steps.length} steps</li>
-          {lesson.status === 'draft' && (
-            <li className={ui.draft} title="Drafted, not yet checked against its sources">
-              Draft
-            </li>
-          )}
-          {entry?.completedAt && <li className={ui.done}>Completed</li>}
-        </ul>
-      </header>
-
-      <div className={styles.actions}>
-        <Link to={stepPath(sid, lesson.id, started ? resume : 0)} className={ui.primary}>
-          {started ? `Continue at step ${resume + 1}` : 'Start lesson'} →
-        </Link>
-        {started && resume > 0 && (
-          <Link to={stepPath(sid, lesson.id, 0)} className={ui.button}>
-            Start from step 1
-          </Link>
-        )}
-      </div>
-
-      <section className={styles.overviewSection} aria-labelledby="goals-heading">
-        <h2 id="goals-heading">What you will learn</h2>
-        <ol className={styles.goals}>
-          {lesson.goals.map((goal) => (
-            <li key={goal.text}>
-              <Link to={stepPath(sid, lesson.id, goal.step)}>{goal.text}</Link>
-              <span className={styles.goalStep}>step {goal.step + 1}</span>
+      <section className={styles.section} aria-labelledby="contents-title">
+        <h2 id="contents-title" className={styles.sectionTitle}>
+          <span className={styles.sectionNum}>1.</span>Contents
+        </h2>
+        <ol className={styles.toc}>
+          {lesson.steps.map((step, i) => (
+            <li key={i}>
+              <Link to={stepPath(sid, lesson.id, i)} className={styles.tocRow}>
+                <span className={styles.tocMark} data-seen={visited.has(i) || undefined}>
+                  <Icon name={visited.has(i) ? 'done' : 'open'} size={12} />
+                </span>
+                <span className={styles.tocNum}>
+                  {code}.{i + 1}
+                </span>
+                <span className={styles.tocTitle}>{step.title}</span>
+                <span className={styles.leader} aria-hidden="true" />
+                <span className={styles.tocKind}>{kindLabels[step.kind]}</span>
+              </Link>
             </li>
           ))}
         </ol>
       </section>
 
-      {lesson.prerequisites.length > 0 && (
-        <section className={styles.overviewSection} aria-labelledby="prereq-heading">
-          <h2 id="prereq-heading">Helps to know first</h2>
-          <ul className={styles.prereqs}>
-            {lesson.prerequisites.map((id) => {
-              const found = locateLesson(subject, id);
-              const title = found?.stub.title ?? id;
-              return (
-                <li key={id}>
-                  {isWritten(subject, id) ? (
-                    <Link to={lessonPath(sid, id)}>{title}</Link>
-                  ) : (
-                    <span>
-                      {title} <span className={styles.planned}>(planned)</span>
-                    </span>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </section>
+      <References lesson={lesson} number="2." />
+    </>
+  );
+
+  const lead = (
+    <div>
+      <h2 className={styles.stepTitle}>What you will learn</h2>
+      <ul className={styles.goals}>
+        {lesson.goals.map((goal) => (
+          <li key={goal.text} data-seen={visited.has(goal.step) || undefined}>
+            <Icon
+              name={visited.has(goal.step) ? 'done' : 'open'}
+              size={12}
+              className={styles.goalMark}
+            />
+            <Link to={stepPath(sid, lesson.id, goal.step)}>{goal.text}</Link>
+          </li>
+        ))}
+      </ul>
+      <p className={styles.statusNote}>
+        {lesson.status === 'draft'
+          ? 'Draft: written from the sources listed under References, not yet reviewed against them.'
+          : 'Reviewed against the sources listed under References.'}
+      </p>
+      {started && resume > 0 && (
+        <p className={styles.restart}>
+          <Link to={stepPath(sid, lesson.id, 0)}>Start again from step 1</Link>
+        </p>
       )}
     </div>
   );
+
+  return <LessonShell ctx={ctx} place="overview" main={main} lead={lead} next={start} />;
 }

@@ -1,6 +1,6 @@
 # Dev Atlas
 
-Personal, interactive learning platform. Concepts are taught in depth through step-through animated diagrams, predict-before-reveal questions, attack/defence sandboxes and comparisons of alternatives. First subject: Web Dev Fundamentals. Later: System Design, DevOps, AI/ML.
+Personal, interactive learning platform. Each lesson is built around one live simulation, with short steps beside it, predict-before-reveal questions, depth on demand and comparisons of alternatives. First subject: Web Dev Fundamentals. Later: System Design, DevOps, AI/ML.
 
 ## Read first
 
@@ -10,15 +10,17 @@ Personal, interactive learning platform. Concepts are taught in depth through st
 
 ## Status
 
-M0 to M3 are done: lesson schema, app shell, and the CORS lesson (status `draft`) with animated sequence diagrams, Shiki code colours and a CORS playground backed by the simulated browser in `src/models/cors/`. Deployed at https://dev-atlas-nine.vercel.app (Vercel, production from `main`). M4 in progress: the rate limiting lesson (draft) with the `simulator` widget backed by `src/models/rate-limit/` and the `scene` widget is done; the event loop lesson and code tracer are next.
+M0 to M3 are done. Deployed at https://dev-atlas-nine.vercel.app (Vercel, production from `main`). M4 in progress: the rate limiting lesson (draft) is written, and the app was redesigned around one live figure per lesson ([decision 0005](docs/decisions/0005-redesign-live-figure.md)): both lessons use the new format. The event loop lesson and code tracer are next.
 
 ## Layout
 
 - `src/content/`: schema, subject registry, lessons (data only)
 - `src/engine/`: storage, theme, progress, Markdown subset, hooks, reduced motion, syntax highlighting
 - `src/models/`: simulated browsers, servers and networks (pure functions, unit-tested)
-- `src/player/`: lesson overview, step player, wrap-up
-- `src/widgets/`: one component per visual widget, chosen by `VisualStage`
+- `src/app/`: layout and running head, contents tree, paths and section numbering
+- `src/player/`: lesson shell, overview, step view, wrap-up; `figures.ts` maps a lesson's figure model to its component
+- `src/widgets/`: live figures (`RateLimitFigure`, `CorsFigure`, shared `FigureParts`) and the widgets used in a step's `deeper` detail, chosen by `VisualStage`
+- `src/ui/`: small shared pieces such as the SVG icons
 - `src/pages/`: home, subject, 404
 - `tests/`: schema, content, engine, model, widget and player tests
 
@@ -28,6 +30,7 @@ M0 to M3 are done: lesson schema, app shell, and the CORS lesson (status `draft`
 - **Original work.** Do not copy text, diagrams or code from other courses or sites. Inspiration for format only.
 - **Content is data.** Lessons are typed TypeScript data files under `src/content/`, validated by the zod schema. Lesson changes must not require engine changes; if one does, raise it first.
 - **Build widgets only when a lesson needs them.** No speculative engine features.
+- **Design.** The look is a standards document: white paper, ink, hairline rules, a serif reading face and a monospace face for numbers and data. One blue for what can be pressed, one red for errors, one ink per part. No cards, rounded corners, shadows, labels above headings or text glyphs as icons. See decision 0005.
 - **Sources.** Every lesson step that makes a factual claim links to a primary source (MDN, WHATWG, IETF RFC, OWASP, official docs).
 - **Simulated network.** Security and protocol demos run against simulated browser and network models in `src/models/`, covered by unit tests.
 - **Security headers.** `vercel.json` sets a strict CSP (no `unsafe-inline`, no `unsafe-eval`). Editing the inline script in `index.html` needs a new hash there; `tests/deploy/headers.test.ts` checks it.

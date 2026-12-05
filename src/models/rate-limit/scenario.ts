@@ -16,6 +16,7 @@ export const trafficNotes: Record<TrafficPattern, string> = {
 };
 
 export const algorithmNames: Record<(typeof algorithms)[number], string> = {
+  none: 'No limit',
   'fixed-window': 'Fixed window',
   'sliding-log': 'Sliding log',
   'sliding-counter': 'Sliding window counter',

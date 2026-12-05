@@ -1,16 +1,10 @@
-import { Link, Outlet } from 'react-router';
+import { Link, Outlet, useLocation } from 'react-router';
+import { getSubject, locateLesson } from '../content/registry';
 import { setTheme, useTheme } from '../engine/theme';
+import { Icon } from '../ui/Icon';
 import styles from './Layout.module.css';
-
-function Logo() {
-  return (
-    <svg className={styles.logo} viewBox="0 0 32 32" aria-hidden="true">
-      <rect width="32" height="32" rx="8" fill="var(--accent)" />
-      <circle cx="16" cy="16" r="9" fill="none" stroke="var(--on-accent)" strokeWidth="2" />
-      <path d="M16 9.5 18.6 16 16 22.5 13.4 16Z" fill="var(--on-accent)" />
-    </svg>
-  );
-}
+import { partNumber } from './numbering';
+import { subjectPath } from './paths';
 
 function ThemeToggle() {
   const theme = useTheme();
@@ -23,17 +17,36 @@ function ThemeToggle() {
       aria-label={`Switch to ${next} theme`}
       title={`Switch to ${next} theme`}
     >
-      {theme === 'dark' ? (
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="4.5" />
-          <path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8" />
-        </svg>
-      ) : (
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" />
-        </svg>
-      )}
+      <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={16} />
     </button>
+  );
+}
+
+/** Where the reader is, as a running head: subject, part, lesson. */
+function Whereabouts() {
+  const [subjectId, lessonId] = useLocation().pathname.split('/').filter(Boolean);
+  const subject = getSubject(subjectId);
+  if (!subject) return null;
+  const location = locateLesson(subject, lessonId);
+  return (
+    <nav className={styles.where} aria-label="Breadcrumb">
+      <Link to={subjectPath(subject.outline.id)}>{subject.outline.title}</Link>
+      {location && (
+        <>
+          <span className={styles.sep} aria-hidden="true">
+            ·
+          </span>
+          <span className={styles.wherePart}>
+            Part {partNumber(location.part)}
+            <span className={styles.wherePartTitle}>: {location.part.title}</span>
+          </span>
+          <span className={styles.sep} aria-hidden="true">
+            ·
+          </span>
+          <span className={styles.whereLesson}>{location.stub.title}</span>
+        </>
+      )}
+    </nav>
   );
 }
 
@@ -43,14 +56,12 @@ export function Layout() {
       <a className={styles.skip} href="#main">
         Skip to content
       </a>
-      <header className={styles.topbar}>
-        <div className={styles.topbarInner}>
-          <Link to="/" className={styles.brand}>
-            <Logo />
-            <span>Dev Atlas</span>
-          </Link>
-          <ThemeToggle />
-        </div>
+      <header className={styles.head}>
+        <Link to="/" className={styles.brand}>
+          Dev Atlas
+        </Link>
+        <Whereabouts />
+        <ThemeToggle />
       </header>
       <main id="main" className={styles.main}>
         <Outlet />

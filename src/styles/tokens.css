@@ -1,62 +1,86 @@
 /*
- * Design tokens. Light is the default; dark applies when the reader picks it, or when
- * the operating system prefers dark and no explicit choice is stored.
+ * Design tokens. The world is a standards document: white paper, near-black ink,
+ * hairline rules, a serif reading face and a fixed-pitch face for numbering and data.
+ * One blue, reserved for what the reader can press or pull. One red, for errors.
+ * Each part of a subject owns one ink (--part-1 to --part-6).
+ *
+ * Light is the default; dark applies when the reader picks it, or when the operating
+ * system prefers dark and no explicit choice is stored.
  */
 
 :root {
   color-scheme: light;
 
-  --bg: #f4f5f7;
-  --surface: #ffffff;
-  --surface-2: #eceef2;
-  --surface-3: #e2e5eb;
-  --text: #15181d;
-  --muted: #555d6b;
-  --faint: #868d9a;
-  --border: #dcdfe5;
-  --border-strong: #c3c8d1;
+  --paper: #ffffff;
+  --paper-2: #f5f6f7;
+  --ink: #15171c;
+  --ink-2: #3b3f47;
+  --muted: #5b6069;
+  --faint: #6f747d;
+  --rule: #15171c;
+  --hair: #e3e5e9;
+  --hair-2: #c9ccd2;
 
-  --accent: #3355d6;
-  --accent-hover: #2846bd;
-  --accent-soft: #e5eafb;
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-soft: #e6ecfb;
   --on-accent: #ffffff;
 
-  --good: #1d7f47;
-  --good-soft: #e1f3e8;
-  --bad: #c12f2f;
-  --bad-soft: #fbe6e6;
-  --warn: #9a5f00;
-  --warn-soft: #fbf0d8;
-  --info: #2a67a8;
-  --info-soft: #e2edf9;
-  --danger: #a3195b;
-  --danger-soft: #f9e3ee;
+  --error: #b4271f;
+  --error-soft: #fbecea;
+  --good: #1b6e3f;
+  --good-soft: #e5f2ea;
+  --warn: #7f5300;
+  --warn-soft: #faf1dc;
 
-  --kind-setup: #6b7383;
-  --kind-problem: #c12f2f;
-  --kind-attack: #a3195b;
-  --kind-defense: #1d7f47;
-  --kind-mechanism: #2a67a8;
-  --kind-technique: #6a45c2;
-  --kind-tradeoff: #9a5f00;
-  --kind-insight: #0d7f80;
-  --kind-practice: #46505f;
-  --kind-quiz: #b8400c;
+  --part-1: #0f6b5c;
+  --part-2: #5a3e9e;
+  --part-3: #8b2b67;
+  --part-4: #7a5a00;
+  --part-5: #8a3b12;
+  --part-6: #44617b;
 
-  /* Chart marks: allowed vs rejected. Checked for colour-blind separation on this surface. */
-  --viz-allowed: #3355d6;
-  --viz-rejected: #c12f2f;
-  --kind-recap: #6b7383;
+  /* Figure marks: allowed requests in ink, rejected in red; shapes differ too. */
+  --viz-allowed: var(--ink);
+  --viz-rejected: var(--error);
 
-  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-mono: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
+  --font-serif: 'Source Serif 4 Variable', 'Source Serif Pro', Georgia, serif;
+  --font-mono:
+    'JetBrains Mono Variable', ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
 
-  --radius: 12px;
-  --radius-sm: 7px;
-  --shadow: 0 1px 2px rgb(16 24 40 / 5%), 0 2px 6px rgb(16 24 40 / 6%);
-  --topbar-height: 56px;
-  --page-width: 1280px;
-  --gutter: 24px;
+  --head-h: 40px;
+  --nav-w: 300px;
+  --aside-w: 380px;
+  --gutter: 32px;
+
+  /* Older names, kept so every module reads the same world. */
+  --bg: var(--paper);
+  --surface: var(--paper);
+  --surface-2: var(--paper-2);
+  --surface-3: var(--hair);
+  --text: var(--ink);
+  --border: var(--hair);
+  --border-strong: var(--hair-2);
+  --bad: var(--error);
+  --bad-soft: var(--error-soft);
+  --info: var(--ink-2);
+  --info-soft: var(--paper-2);
+  --danger: var(--error);
+  --danger-soft: var(--error-soft);
+  --font-sans: var(--font-serif);
+  --radius: 0;
+  --radius-sm: 0;
+  --shadow: 0 6px 24px rgb(21 23 28 / 10%), 0 1px 3px rgb(21 23 28 / 8%);
+  --topbar-height: var(--head-h);
+  --page-width: 1440px;
+}
+
+@media (max-width: 1180px) {
+  :root {
+    --nav-w: 260px;
+    --aside-w: 340px;
+    --gutter: 24px;
+  }
 }
 
 @media (max-width: 640px) {
@@ -69,94 +93,70 @@
   :root:not([data-theme='light']) {
     color-scheme: dark;
 
-    --bg: #0e1014;
-    --surface: #161a20;
-    --surface-2: #1d2129;
-    --surface-3: #262b35;
-    --text: #e7e9ee;
-    --muted: #a3aab6;
-    --faint: #727a88;
-    --border: #2a2f39;
-    --border-strong: #3a404c;
+    --paper: #111317;
+    --paper-2: #181b20;
+    --ink: #e8e9ec;
+    --ink-2: #c3c6cc;
+    --muted: #a2a7b0;
+    --faint: #8f949d;
+    --rule: #e8e9ec;
+    --hair: #2a2e35;
+    --hair-2: #3f444d;
 
-    --accent: #8299ff;
-    --accent-hover: #9db0ff;
-    --accent-soft: #1f2645;
-    --on-accent: #0e1014;
+    --accent: #86a6ff;
+    --accent-hover: #adc3ff;
+    --accent-soft: #1b2440;
+    --on-accent: #0b1020;
 
-    --good: #4fc287;
-    --good-soft: #13281d;
-    --bad: #f07575;
-    --bad-soft: #331a1b;
-    --warn: #e2ac4f;
-    --warn-soft: #2e2413;
-    --info: #6eaaea;
-    --info-soft: #142339;
-    --danger: #ef7bb2;
-    --danger-soft: #331625;
+    --error: #ff7d6e;
+    --error-soft: #3a1c19;
+    --good: #6fd39a;
+    --good-soft: #15291e;
+    --warn: #e9b44c;
+    --warn-soft: #2d2412;
 
-    --kind-setup: #9aa1ad;
-    --kind-problem: #f07575;
-    --kind-attack: #ef7bb2;
-    --kind-defense: #4fc287;
-    --kind-mechanism: #6eaaea;
-    --kind-technique: #a990f0;
-    --kind-tradeoff: #e2ac4f;
-    --kind-insight: #4cc7c7;
-    --kind-practice: #b3bac6;
-    --kind-quiz: #f39a62;
+    --part-1: #4fc1a8;
+    --part-2: #b49cf0;
+    --part-3: #e58cc2;
+    --part-4: #e0b54a;
+    --part-5: #f09a6b;
+    --part-6: #9db8cf;
 
-    --viz-allowed: #7a8ff5;
-    --viz-rejected: #ec6d6d;
-    --kind-recap: #9aa1ad;
-
-    --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 2px 8px rgb(0 0 0 / 25%);
+    --shadow: 0 8px 28px rgb(0 0 0 / 45%), 0 1px 3px rgb(0 0 0 / 40%);
   }
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --bg: #0e1014;
-  --surface: #161a20;
-  --surface-2: #1d2129;
-  --surface-3: #262b35;
-  --text: #e7e9ee;
-  --muted: #a3aab6;
-  --faint: #727a88;
-  --border: #2a2f39;
-  --border-strong: #3a404c;
+  --paper: #111317;
+  --paper-2: #181b20;
+  --ink: #e8e9ec;
+  --ink-2: #c3c6cc;
+  --muted: #a2a7b0;
+  --faint: #8f949d;
+  --rule: #e8e9ec;
+  --hair: #2a2e35;
+  --hair-2: #3f444d;
 
-  --accent: #8299ff;
-  --accent-hover: #9db0ff;
-  --accent-soft: #1f2645;
-  --on-accent: #0e1014;
+  --accent: #86a6ff;
+  --accent-hover: #adc3ff;
+  --accent-soft: #1b2440;
+  --on-accent: #0b1020;
 
-  --good: #4fc287;
-  --good-soft: #13281d;
-  --bad: #f07575;
-  --bad-soft: #331a1b;
-  --warn: #e2ac4f;
-  --warn-soft: #2e2413;
-  --info: #6eaaea;
-  --info-soft: #142339;
-  --danger: #ef7bb2;
-  --danger-soft: #331625;
+  --error: #ff7d6e;
+  --error-soft: #3a1c19;
+  --good: #6fd39a;
+  --good-soft: #15291e;
+  --warn: #e9b44c;
+  --warn-soft: #2d2412;
 
-  --kind-setup: #9aa1ad;
-  --kind-problem: #f07575;
-  --kind-attack: #ef7bb2;
-  --kind-defense: #4fc287;
-  --kind-mechanism: #6eaaea;
-  --kind-technique: #a990f0;
-  --kind-tradeoff: #e2ac4f;
-  --kind-insight: #4cc7c7;
-  --kind-practice: #b3bac6;
-  --kind-quiz: #f39a62;
+  --part-1: #4fc1a8;
+  --part-2: #b49cf0;
+  --part-3: #e58cc2;
+  --part-4: #e0b54a;
+  --part-5: #f09a6b;
+  --part-6: #9db8cf;
 
-  --viz-allowed: #7a8ff5;
-  --viz-rejected: #ec6d6d;
-  --kind-recap: #9aa1ad;
-
-  --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 2px 8px rgb(0 0 0 / 25%);
+  --shadow: 0 8px 28px rgb(0 0 0 / 45%), 0 1px 3px rgb(0 0 0 / 40%);
 }

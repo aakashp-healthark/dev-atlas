@@ -8,6 +8,7 @@
  */
 
 export const algorithms = [
+  'none',
   'fixed-window',
   'sliding-log',
   'sliding-counter',
@@ -59,6 +60,26 @@ const reject = (retryAfterMs: number, resetMs: number): Decision => ({
   remaining: 0,
   resetMs: ceil(resetMs),
 });
+
+/** No limit at all: every request is allowed. The level is what a sliding log would count. */
+class NoLimit implements Limiter {
+  private log: number[] = [];
+
+  private readonly config: LimitConfig;
+
+  constructor(config: LimitConfig) {
+    this.config = config;
+  }
+
+  take(t: number): Decision {
+    this.log.push(t);
+    return allow(this.config.limit, 0);
+  }
+
+  level(t: number) {
+    return this.log.filter((s) => s > t - this.config.windowMs && s <= t).length;
+  }
+}
 
 /** Counts requests per fixed window, such as 10:00:00 to 10:00:10. Cheap, but bursty at window edges. */
 class FixedWindow implements Limiter {
@@ -266,6 +287,8 @@ class LeakyBucket implements Limiter {
 
 export function createLimiter(algorithm: Algorithm, config: LimitConfig): Limiter {
   switch (algorithm) {
+    case 'none':
+      return new NoLimit(config);
     case 'fixed-window':
       return new FixedWindow(config);
     case 'sliding-log':
@@ -282,6 +305,8 @@ export function createLimiter(algorithm: Algorithm, config: LimitConfig): Limite
 /** What the plotted level means, and its ceiling, per algorithm. */
 export function levelInfo(algorithm: Algorithm, config: LimitConfig) {
   switch (algorithm) {
+    case 'none':
+      return { label: 'Requests in the last window', max: config.limit };
     case 'fixed-window':
       return { label: 'Requests counted this window', max: config.limit };
     case 'sliding-log':

@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { Fragment, useEffect, useState, type CSSProperties } from 'react';
 import type { SequenceData } from '../content/schema';
 import { useReducedMotion } from '../engine/motion';
 import styles from './Sequence.module.css';
@@ -17,6 +17,36 @@ const statusLabels = {
 type Direction = 'right' | 'left' | 'self';
 
 /**
+ * Text that may wrap only after a slash, dot, comma or colon, so a URL or header list
+ * breaks between its parts and never inside a word.
+ */
+function Breakable({ text }: { text: string }) {
+  const parts = text.split(/(?<=[/.,:])/);
+  return (
+    <>
+      {parts.map((part, i) => (
+        <Fragment key={i}>
+          {i > 0 && <wbr />}
+          {part}
+        </Fragment>
+      ))}
+    </>
+  );
+}
+
+/** An origin or URL, with its scheme in a span that narrow diagrams hide. */
+function Address({ text }: { text: string }) {
+  const match = /^([a-z]+:\/\/)(.+)$/.exec(text);
+  if (!match) return <Breakable text={text} />;
+  return (
+    <>
+      <span className={styles.scheme}>{match[1]}</span>
+      <Breakable text={match[2]!} />
+    </>
+  );
+}
+
+/**
  * Animated sequence diagram: one column per actor, one row per message.
  *
  * Messages appear one at a time, with a dot travelling along each arrow.
@@ -26,17 +56,21 @@ type Direction = 'right' | 'left' | 'self';
 export function SequenceDiagram({
   data,
   autoplay = true,
+  shown: controlled,
 }: {
   data: SequenceData;
   /** Play from the first message on mount. Otherwise start with every message shown. */
   autoplay?: boolean;
+  /** Messages to show, when a parent drives the playback. The diagram's own controls are then hidden. */
+  shown?: number;
 }) {
   const reduced = useReducedMotion();
   const total = data.messages.length;
-  const animate = autoplay && !reduced;
-  const [shown, setShown] = useState(animate ? 0 : total);
+  const animate = autoplay && !reduced && controlled === undefined;
+  const [ownShown, setShown] = useState(animate ? 0 : total);
   const [playing, setPlaying] = useState(animate);
-  const running = playing && shown < total;
+  const shown = controlled ?? ownShown;
+  const running = controlled === undefined && playing && shown < total;
   const done = shown >= total;
 
   useEffect(() => {
@@ -69,20 +103,22 @@ export function SequenceDiagram({
 
   return (
     <figure className={styles.diagram} aria-label="Sequence diagram">
-      <div className={styles.controls}>
-        <button type="button" className={styles.control} onClick={playOrPause}>
-          {running ? 'Pause' : done ? 'Replay' : 'Play'}
-        </button>
-        <button type="button" className={styles.control} onClick={step} disabled={done}>
-          Step
-        </button>
-        <button type="button" className={styles.control} onClick={showAll} disabled={done}>
-          Show all
-        </button>
-        <span className={styles.counter} aria-live="polite">
-          {shown} of {total} messages
-        </span>
-      </div>
+      {controlled === undefined && (
+        <div className={styles.controls}>
+          <button type="button" className={styles.control} onClick={playOrPause}>
+            {running ? 'Pause' : done ? 'Replay' : 'Play'}
+          </button>
+          <button type="button" className={styles.control} onClick={step} disabled={done}>
+            Step
+          </button>
+          <button type="button" className={styles.control} onClick={showAll} disabled={done}>
+            Show all
+          </button>
+          <span className={styles.counter} aria-live="polite">
+            {shown} of {total} messages
+          </span>
+        </div>
+      )}
 
       <div className={styles.scroll}>
         <div className={styles.grid} style={{ '--cols': data.actors.length } as CSSProperties}>
@@ -95,7 +131,11 @@ export function SequenceDiagram({
                 style={{ gridColumn: i + 1 }}
               >
                 <span className={styles.actorLabel}>{actor.label}</span>
-                {actor.sub && <span className={styles.actorSub}>{actor.sub}</span>}
+                {actor.sub && (
+                  <span className={styles.actorSub}>
+                    <Address text={actor.sub} />
+                  </span>
+                )}
               </li>
             ))}
           </ul>
@@ -145,7 +185,9 @@ export function SequenceDiagram({
                         ? `${label.get(message.from)}: `
                         : `${label.get(message.from)} to ${label.get(message.to)}: `}
                     </span>
-                    <span className={styles.labelText}>{message.label}</span>
+                    <span className={styles.labelText}>
+                      <Breakable text={message.label} />
+                    </span>
                     {status && <span className={styles.status}>{status}</span>}
                   </div>
                   {dir !== 'self' && (
@@ -153,7 +195,11 @@ export function SequenceDiagram({
                       <span className={styles.dot} />
                     </div>
                   )}
-                  {message.detail && <div className={styles.detail}>{message.detail}</div>}
+                  {message.detail && (
+                    <div className={styles.detail}>
+                      <Breakable text={message.detail} />
+                    </div>
+                  )}
                 </li>
               );
             })}

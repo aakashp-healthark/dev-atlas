@@ -32,34 +32,35 @@ Lessons without a loader appear as "Planned" in the app.
 | `prerequisites` | no | lesson ids from the same subject's outline |
 | `goals` | yes | `{ text, step }`; `step` is the 0-based index where the goal is taught |
 | `status` | yes | `draft` until checked against the sources, then `reviewed` |
-| `metrics` | no | `{ key, label }` declarations for the metrics panel |
+| `figure` | yes | `{ model, title }`: the lesson's one live figure, see "The live figure" |
 | `steps` | yes | the lesson itself, see below |
-| `alternatives` | no | approaches compared in the trade-off step and the wrap-up |
+| `alternatives` | no | approaches compared in the wrap-up and in `compare` visuals |
 | `reviewCards` | yes | 3 to 6 `{ q, a }` questions for later review |
 | `sources` | yes | `{ id, title, url }`; https only |
 
 ## Steps
 
-Each step is one screen: text on the left, a visual on the right.
+Each step is one screen. The lesson's live figure fills the middle column; the step's words, its prediction, its comparisons and the pager sit beside it. On a phone the figure comes first and the words follow.
 
 | Field | Required | Notes |
 |---|---|---|
 | `kind` | yes | see "Step kinds" |
-| `short` | yes | tab label, one or two words, max 18 characters |
+| `short` | yes | contents label, one to three words, max 22 characters |
 | `title` | yes | the step heading |
-| `body` | yes | paragraphs in the Markdown subset below |
-| `callout` | no | `{ kind: 'warn' \| 'tip' \| 'insight', text }` |
-| `changes` | no | what this step changed; each line starts with `+ `, `- ` or `~ ` |
-| `metrics` | no | values for declared metric keys; a string, number or `null` |
-| `visual` | yes | `{ widget, data }`, see "Widgets" |
+| `body` | yes | at most three sentences in 1 to 3 paragraphs (or a list of at most five items), each paragraph at most 360 characters, in the Markdown subset below |
+| `callout` | no | `{ kind: 'warn' \| 'tip' \| 'insight', text }`, shown as a note |
+| `figure` | step 1: yes | the figure's state at this step, see "The live figure"; left out, the step keeps the previous step's figure |
 | `predict` | no | `{ question, options, answer, explain }`; `answer` is a 0-based option index |
+| `deeper` | no | `{ body, visuals }`: depth on demand, shown under the figure when the reader asks |
 | `sources` | no | ids from `lesson.sources` that back this step's claims |
+
+The first sentence says what to watch or try in the figure ("Watch the level line: …"); at most two more give the one idea of the step. `tests/content/lessons.test.ts` counts the sentences. Longer explanation, tables, code and raw HTTP go in `deeper`: `deeper.body` takes paragraphs of any length, `deeper.visuals` takes any of the widgets below.
 
 ### Step kinds
 
 `setup`, `problem`, `attack`, `defense`, `mechanism`, `technique`, `tradeoff`, `insight`, `practice`, `quiz`, `recap`.
 
-Each kind has its own colour in the step tabs. A typical arc: setup, problem, mechanism, defence, a new problem the defence creates, a better technique, trade-offs, practice, recap.
+The kind names the step in the overview's contents. A typical arc: setup, problem, mechanism, defence, a new problem the defence creates, a better technique, trade-offs, practice, recap.
 
 ### Depth layers
 
@@ -68,16 +69,48 @@ Cover all six layers somewhere in the lesson:
 1. **Intuition**: the problem in one picture
 2. **Mechanism**: message by message, or tick by tick
 3. **Edge cases and failure modes**: where it breaks and what breaking looks like
-4. **Alternatives and trade-offs**: a `tradeoff` step with `compare` / `alternatives`
+4. **Alternatives and trade-offs**: a `tradeoff` step, with `compare` / `alternatives` under `deeper`
 5. **In practice**: a `practice` step with correct code and a common mistake
 6. **Recap**: a `recap` step, review cards and sources
 
+## The live figure
+
+Every lesson runs one simulation, from a tested model in `src/models/`. The lesson names it once; each step that changes it says what it shows.
+
+```ts
+figure: { model: 'rate-limit', title: 'Requests through a limiter' },
+steps: [
+  {
+    // …
+    figure: {
+      state: { algorithm: 'fixed-window', limit: 10, windowSeconds: 10, rate: 2 },
+      caption: 'Fixed window, 10 requests per 10 seconds; the client sends 2 per second.',
+      controls: ['limit', 'windowSeconds', 'rate'],
+      presets: [
+        { label: 'A slower client', note: 'What to notice', state: { algorithm: 'fixed-window', rate: 1 } },
+      ],
+    },
+  },
+],
+```
+
+- `model` picks the figure. `rate-limit` runs `src/models/rate-limit/` (fields and defaults in `scenario.ts`); `cors` runs `src/models/cors/` (in `scenario.ts`, as `{ request, server }`).
+- `state` is a partial scenario: anything left out takes the model's default, so `{}` is a complete scenario. The schema checks every state against the model.
+- `caption` is one sentence, set under the figure as "Figure n:". Say what the figure runs, not what to conclude.
+- `controls` lists the settings the reader may change at this step. Show only the ones the step is about. Rate limiting: `algorithm`, `limit`, `windowSeconds`, `burst`, `traffic`, `rate`, `instances`, `store`. CORS: `pageOrigin`, `method`, `contentType`, `headers`, `credentials`, `mode`, `allowOrigin`, `allowCredentials`, `allowMethods`, `allowHeaders`, `exposeHeaders`, `maxAge`, `optionsStatus`, `status`, `corsOnErrors`.
+- `presets` are listed beside the step under "Compare", as other states to try. A preset may name the step's own state; it then stands for the step's default. Presets in one step must all differ (the validation test checks), and each `note` must be true of its state.
+- The figure plays the run in simulated time: rate limiting at about 2.5 times real speed, CORS one message at a time. The reader can pause (Space), replay (R) and scrub. Readouts and the last response are computed from the model, so they are never written by hand.
+- A step without `figure` keeps the previous step's figure, and the reader's settings with it.
+- Traffic and requests are deterministic, so any number the text, a caption or a `predict` states can be checked. Add a test to `tests/content/` when you write one.
+
 ## Widgets
+
+These go in `deeper.visuals`.
 
 ### `sequence`: who sends what to whom
 
 ```ts
-visual: {
+{
   widget: 'sequence',
   data: {
     actors: [{ id: 'page', label: 'Shop page', sub: 'https://shop.example', kind: 'page' }, …],
@@ -99,7 +132,7 @@ visual: {
 ### `request`: raw HTTP
 
 ```ts
-visual: {
+{
   widget: 'request',
   data: {
     request: { line: 'GET /orders HTTP/1.1', headers: [{ name: 'Origin', value: 'https://shop.example', highlight: true, note: 'Added by the browser' }] },
@@ -119,66 +152,15 @@ Either `request` or `response` may be omitted, but not both.
 ### `code`: a listing
 
 ```ts
-visual: { widget: 'code', data: { language: 'ts', code: `...`, highlight: [7, 16], caption: '...' } }
+{ widget: 'code', data: { language: 'ts', code: `...`, highlight: [7, 16], caption: '...' } }
 ```
 
 `highlight` uses 1-based line numbers; the validation test checks they exist. Use a template literal and start the code right after the opening backtick so line numbers match.
 
-### `playground`: an editable simulation
-
-```ts
-visual: {
-  widget: 'playground',
-  data: {
-    model: 'cors',
-    presets: [
-      { label: 'No CORS headers', note: 'What to notice or try', scenario: {} },
-      {
-        label: 'JSON PUT',
-        scenario: {
-          request: { method: 'PUT', contentType: 'application/json' },
-          server: { allowOrigin: 'allowlist', allowMethods: 'GET, POST', allowHeaders: 'content-type' },
-        },
-      },
-    ],
-  },
-}
-```
-
-- `model` picks the simulator. `cors` runs `src/models/cors/`; its scenario fields and defaults are in `src/models/cors/scenario.ts`.
-- A preset is a partial scenario: anything left out takes its default, so `{}` is a complete scenario.
-- `note` tells the reader what to notice or change. Phrase it as a task or a question.
-- Each preset should show something different; the validation test fails if two presets give the same result.
-- Steps with a playground use the full page width. Keep their text short.
-
-### `simulator`: requests over time
-
-```ts
-visual: {
-  widget: 'simulator',
-  data: {
-    model: 'rate-limit',
-    controls: ['algorithm', 'traffic'],
-    presets: [
-      {
-        label: 'Sliding log',
-        note: 'What to notice or try',
-        scenario: { algorithm: 'sliding-log', limit: 10, windowSeconds: 10, traffic: 'boundary' },
-      },
-    ],
-  },
-}
-```
-
-- `model: 'rate-limit'` runs `src/models/rate-limit/`; scenario fields and defaults are in `scenario.ts`. As with the playground, a preset is a partial scenario and each preset must give a different result.
-- `controls` lists the settings the reader may change: `algorithm`, `limit`, `windowSeconds`, `burst`, `traffic`, `rate`, `instances`, `store`. Leave it out to show them all. Show only the ones the step is about.
-- Traffic is deterministic, so any number the step's text or `predict` states can be checked in a test. Add one to `tests/content/` when you do.
-- Steps with a simulator use the full page width.
-
 ### `scene`: where requests go
 
 ```ts
-visual: {
+{
   widget: 'scene',
   data: {
     columns: 4,
@@ -216,13 +198,14 @@ New widgets are added to the schema and to `src/widgets/` only when a lesson nee
 - **No real systems.** Use reserved example domains (`*.example`) and invented data. Never describe an employer's or client's systems.
 - **Every claim has a source.** Cite on the step; prefer specs, MDN, RFCs and OWASP over blogs.
 - **Precise over simple.** When a simplification is wrong in an edge case, say so in that step or a later one.
-- **Predict before reveal.** At least two `predict` questions per lesson. Ask about something the visual does not already give away where possible.
-- **One idea per step.** If a step needs more than three or four paragraphs, split it.
+- **Predict before reveal.** At least two `predict` questions per lesson. Ask about something the figure has not already shown where possible.
+- **One idea per step.** If a step needs more than three sentences, split it or move the detail to `deeper`.
+- **Simulate, then explain.** Write the body as what to watch in the figure. If the figure cannot show the idea, ask whether the step belongs in this lesson.
 
 ## Checking a lesson
 
 ```
-npm run validate     schema, outline ids, prerequisites, code highlight lines
+npm run validate     schema, figure states, presets, outline ids, prerequisites, code highlight lines
 npm run dev          read it in the browser
 ```
 

@@ -36,6 +36,14 @@ export function rateLimitResponse(
     note: `${request.remaining} available now; full allowance again in ${seconds(request.resetMs)} s`,
   };
 
+  if (scenario.algorithm === 'none') {
+    return {
+      line: 'HTTP/1.1 200 OK',
+      headers: [{ name: 'Content-Type', value: 'application/json', highlight: false }],
+      body: '{"orders":[…]}',
+    };
+  }
+
   if (request.allowed) {
     return {
       line: 'HTTP/1.1 200 OK',

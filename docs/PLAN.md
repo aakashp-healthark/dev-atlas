@@ -1,6 +1,6 @@
 # Dev Atlas — Plan
 
-Status: M1, M2 and M3 done, deployed at https://dev-atlas-nine.vercel.app; M4 in progress (rate limiting drafted, event loop next)
+Status: M1, M2 and M3 done, deployed at https://dev-atlas-nine.vercel.app; M4 in progress (rate limiting drafted, app redesigned around one live figure per lesson, event loop next)
 Last updated: 2026-12-03
 First subject: **Web Dev Fundamentals**
 
@@ -306,6 +306,7 @@ Estimates are in focused working days. Part-time work will stretch the calendar 
 - **Rate limiting** lesson, which needs the simulator and scene widgets.
 - Exit: three lessons, each built on a different widget family.
 - Progress: rate limiting drafted with 17 steps, 6 predict questions, 5 alternatives, 7 review cards and 17 sources. Rate limit model in `src/models/rate-limit/` (five algorithms, deterministic traffic, several servers, 429 and RateLimit headers), a `simulator` widget and a `scene` widget. See [decision 0004](decisions/0004-simulator-and-scene.md).
+- Redesign: each lesson now has one live figure that its steps drive (state, caption, settings, presets), with short step text and depth on demand; a vertical contents tree replaces the step tabs; the playground and simulator widgets became the CORS and rate limiting figures; both lessons rewritten. The schema sketch in section 3.4 predates this; `src/content/schema.ts` and [lesson-format.md](lesson-format.md) are current. See [decision 0005](decisions/0005-redesign-live-figure.md).
 
 ### M5 — First complete part (3–5 weeks)
 

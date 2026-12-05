@@ -1,0 +1,968 @@
+/*
+ * The lesson page, set as a living standards document: contents on the left, the
+ * figure in the middle column between rules, the step's words on the right, and a
+ * running foot. Regions are separated by space and single hairlines, never boxes.
+ */
+
+.shell {
+  --foot-h: 38px;
+
+  display: grid;
+  flex: 1;
+  grid-template-areas:
+    'nav main aside'
+    'foot foot foot';
+  grid-template-columns: var(--nav-w) minmax(0, 1fr) var(--aside-w);
+  grid-template-rows: 1fr auto;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── Columns ───────────────────────────────────────────────────────────────── */
+
+.bar {
+  display: none;
+}
+
+.navCol,
+.asideCol {
+  position: sticky;
+  top: var(--head-h);
+  align-self: start;
+  height: calc(100dvh - var(--head-h) - var(--foot-h));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.navCol {
+  grid-area: nav;
+  padding: 28px 20px 32px var(--gutter);
+}
+
+.mainCol {
+  grid-area: main;
+  min-width: 0;
+  padding: 28px 40px 64px;
+  border-right: 1px solid var(--hair);
+  border-left: 1px solid var(--hair);
+}
+
+.asideCol {
+  display: flex;
+  flex-direction: column;
+  grid-area: aside;
+  padding: 28px var(--gutter) 0 32px;
+}
+
+.lead {
+  flex: none;
+}
+
+.extras {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 24px;
+}
+
+/* ── Header ────────────────────────────────────────────────────────────────── */
+
+.header {
+  margin-bottom: 28px;
+}
+
+.docHead {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.7;
+}
+
+.docHead dl {
+  margin: 0;
+}
+
+.docHead dl > div {
+  display: flex;
+  gap: 6px;
+}
+
+.docHead dt {
+  color: var(--muted);
+}
+
+.docHead dd {
+  margin: 0;
+}
+
+.docHead a {
+  color: var(--accent);
+}
+
+.docHead abbr {
+  text-decoration: underline dotted var(--hair-2);
+  text-underline-offset: 3px;
+  cursor: help;
+}
+
+.docHeadRight > div {
+  justify-content: flex-end;
+}
+
+.title {
+  margin: 28px 0 8px;
+  font-size: 2.5rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.subtitle {
+  max-width: 58ch;
+  margin: 0 auto;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ── Step words ────────────────────────────────────────────────────────────── */
+
+.stepTitle {
+  margin: 0 0 16px;
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* The number sits on the heading's first line, as in a standards document. */
+.stepNum {
+  margin-right: 10px;
+  color: var(--part);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.prose {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.prose ul,
+.prose ol {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 1.2em;
+}
+
+.note {
+  margin: 18px 0 0;
+  padding: 2px 0 2px 14px;
+  border-left: 1px solid var(--hair-2);
+  color: var(--ink-2);
+  font-size: 0.94rem;
+}
+
+.noteLabel {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.note[data-kind='warn'] .noteLabel {
+  color: var(--error);
+}
+
+.phoneStep {
+  display: none;
+}
+
+.blockTitle {
+  margin: 0 0 8px;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* ── Predict ───────────────────────────────────────────────────────────────── */
+
+.predict {
+  padding-top: 16px;
+  border-top: 1px solid var(--hair);
+}
+
+.predictQuestion {
+  font-size: 0.97rem;
+}
+
+.options {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.option {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px dotted var(--hair-2);
+  background: none;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  text-align: left;
+  cursor: pointer;
+}
+
+.option:hover:not(:disabled) {
+  color: var(--accent-hover);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.option:disabled {
+  cursor: default;
+}
+
+.optionLetter {
+  flex: none;
+  color: var(--muted);
+}
+
+.optionMark {
+  flex: none;
+  margin-left: auto;
+  transform: translateY(2px);
+}
+
+.option[data-state='correct'] {
+  color: var(--good);
+  font-weight: 600;
+}
+
+.option[data-state='wrong'] {
+  color: var(--error);
+}
+
+.option[data-state='idle'] {
+  color: var(--faint);
+}
+
+.explain {
+  margin-top: 10px;
+  color: var(--ink-2);
+  font-size: 0.92rem;
+}
+
+/* ── Compare (presets) ─────────────────────────────────────────────────────── */
+
+.presets {
+  padding-top: 16px;
+  border-top: 1px solid var(--hair);
+}
+
+.presets ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Rows like the predict options: the running one is set in ink with a drawn mark. */
+.preset {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px dotted var(--hair-2);
+  background: none;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  text-align: left;
+  cursor: pointer;
+}
+
+.preset:hover:not([aria-pressed='true']) .presetLabel {
+  color: var(--accent-hover);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.preset[aria-pressed='true'],
+.preset[aria-current] {
+  color: var(--ink);
+  cursor: default;
+}
+
+.presetMark {
+  flex: none;
+  color: var(--faint);
+  transform: translateY(2px);
+}
+
+.preset[aria-pressed='true'] .presetMark,
+.preset[aria-current] .presetMark {
+  color: var(--part, var(--ink));
+}
+
+.presetText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.preset[aria-pressed='true'] .presetLabel,
+.preset[aria-current] .presetLabel {
+  font-weight: 600;
+}
+
+.presetNote {
+  color: var(--ink-2);
+  font-family: var(--font-serif);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+/* ── Go deeper, sources ────────────────────────────────────────────────────── */
+
+.deeperToggle {
+  align-self: flex-start;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--hair-2);
+  background: var(--paper);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.deeperToggle:hover {
+  border-color: var(--accent);
+}
+
+.deeper {
+  margin-top: 48px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+  scroll-margin-top: calc(var(--head-h) + 16px);
+}
+
+.deeperTitle {
+  margin-bottom: 16px;
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+
+.deeperVisual {
+  margin-top: 24px;
+}
+
+.sources {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.6;
+}
+
+.sourcesLabel {
+  color: var(--ink-2);
+}
+
+.sources a {
+  color: var(--ink-2);
+}
+
+.sources a:hover {
+  color: var(--accent);
+}
+
+/* ── Pager and running foot ────────────────────────────────────────────────── */
+
+.pager {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding: 16px 0 18px;
+  background: var(--paper);
+}
+
+.back,
+.next {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  text-decoration: none;
+}
+
+.back:hover {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+
+.next {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.next:hover {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+  color: var(--on-accent);
+}
+
+.pagerLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Next takes the free width; Back gives way first. */
+.pager > .back {
+  flex-shrink: 4;
+}
+
+.pager > .back .pagerLabel {
+  max-width: 14ch;
+}
+
+.pager > .next {
+  margin-left: auto;
+}
+
+/* On a step the figure leads; the lesson's summary stays on its overview. */
+.shell[data-place='number'] .header {
+  margin-bottom: 20px;
+}
+
+.shell[data-place='number'] .subtitle {
+  display: none;
+}
+
+.shell[data-place='number'] .title {
+  margin: 16px 0 0;
+}
+
+.foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  grid-area: foot;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: var(--foot-h);
+  padding: 0 var(--gutter);
+  border-top: 1px solid var(--rule);
+  background: var(--paper);
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.footKeys kbd {
+  font-size: 0.7rem;
+}
+
+.footWhere {
+  font-variant-numeric: tabular-nums;
+}
+
+.footPager {
+  display: none;
+}
+
+/* ── Overview and wrap-up sections ─────────────────────────────────────────── */
+
+.section {
+  margin-top: 48px;
+}
+
+.sectionTitle {
+  margin-bottom: 16px;
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+
+.sectionNum {
+  margin-right: 12px;
+  color: var(--part);
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+}
+
+.toc,
+.references,
+.goals {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tocRow {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-height: 36px;
+  padding: 6px 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.tocRow:hover .tocTitle {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.tocMark {
+  flex: none;
+  color: var(--faint);
+  transform: translateY(1px);
+}
+
+.tocMark[data-seen] {
+  color: var(--ink);
+}
+
+.tocNum {
+  flex: none;
+  min-width: 6ch;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tocTitle {
+  min-width: 0;
+}
+
+.leader {
+  flex: 1;
+  min-width: 16px;
+  border-bottom: 1px dotted var(--hair-2);
+  transform: translateY(-5px);
+}
+
+.tocKind {
+  flex: none;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.references li {
+  display: flex;
+  gap: 12px;
+  padding: 4px 0;
+}
+
+.refNum {
+  flex: none;
+  min-width: 4ch;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.9;
+}
+
+.goals li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px dotted var(--hair-2);
+  font-size: 0.97rem;
+}
+
+.goalMark {
+  flex: none;
+  color: var(--faint);
+  transform: translateY(1px);
+}
+
+.goals li[data-seen] .goalMark {
+  color: var(--ink);
+}
+
+.statusNote {
+  margin-top: 20px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.6;
+}
+
+.restart {
+  margin-top: 12px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+.alternative {
+  padding: 20px 0;
+  border-top: 1px solid var(--hair);
+}
+
+.alternative > p + p,
+.alternative > dl {
+  margin-top: 12px;
+}
+
+.altName {
+  margin-bottom: 8px;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.proCon {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px 32px;
+}
+
+.proCon dt {
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.proCon dd {
+  margin: 0 0 6px;
+  font-size: 0.94rem;
+}
+
+.useWhen {
+  color: var(--ink-2);
+}
+
+.useWhenLabel {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+
+.reviewCards {
+  margin-top: 12px;
+}
+
+.reviewCard {
+  border-top: 1px solid var(--hair);
+}
+
+.reviewCard:last-child {
+  border-bottom: 1px solid var(--hair);
+}
+
+.reviewCard summary {
+  padding: 12px 0;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.reviewCard summary:hover {
+  color: var(--accent);
+}
+
+.reviewCard p {
+  padding: 0 0 14px 18px;
+  color: var(--ink-2);
+}
+
+.complete {
+  margin-top: 24px;
+}
+
+.completeButton {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.completeButton:hover {
+  background: var(--paper-2);
+}
+
+.completed {
+  color: var(--good);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+.loading {
+  padding: 48px 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.errorBox {
+  max-width: 72ch;
+  margin: 48px auto;
+  padding: 0 var(--gutter);
+}
+
+.errorBox h1 {
+  margin-bottom: 16px;
+  color: var(--error);
+  font-size: 1.6rem;
+}
+
+.errorBox pre {
+  margin: 0 0 20px;
+  padding: 12px 0;
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+  overflow-x: auto;
+  white-space: pre-wrap;
+}
+
+/* ── Contents drawer, below the three-column width ─────────────────────────── */
+
+.drawer {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: min(360px, 88vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-right: 1px solid var(--rule);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.drawer::backdrop {
+  background: rgb(21 23 28 / 45%);
+}
+
+.drawerBody {
+  height: 100%;
+  padding: 16px var(--gutter) 32px;
+  overflow-y: auto;
+}
+
+.drawerClose {
+  display: grid;
+  float: right;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: -6px -8px 0 0;
+  border: 1px solid transparent;
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.drawerClose:hover {
+  border-color: var(--hair-2);
+}
+
+@media (max-width: 1199px) {
+  .shell {
+    grid-template-areas:
+      'bar bar'
+      'main aside'
+      'foot foot';
+    grid-template-columns: minmax(0, 1fr) var(--aside-w);
+    grid-template-rows: auto 1fr auto;
+  }
+
+  .navCol {
+    display: none;
+  }
+
+  .bar {
+    display: flex;
+    grid-area: bar;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px var(--gutter);
+    border-bottom: 1px solid var(--hair);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+
+  .barButton {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 4px 10px 4px 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+
+  .barWhere {
+    color: var(--muted);
+  }
+
+  .mainCol {
+    padding: 24px var(--gutter) 56px;
+    border-left: 0;
+  }
+
+  .asideCol {
+    top: var(--head-h);
+    padding: 24px var(--gutter) 0 24px;
+  }
+}
+
+@media (max-width: 759px) {
+  .shell {
+    --foot-h: 57px;
+
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mainCol {
+    padding: 20px var(--gutter) 8px;
+    border: 0;
+  }
+
+  .asideCol {
+    position: static;
+    height: auto;
+    padding: 20px var(--gutter) 32px;
+    border-top: 1px solid var(--hair);
+    overflow: visible;
+  }
+
+  .extras {
+    margin-top: 20px;
+  }
+
+  /* On a phone the running foot carries Back and Next. */
+  .pager,
+  .footLesson,
+  .footKeys,
+  .footWhere {
+    display: none;
+  }
+
+  .foot {
+    height: auto;
+    padding: 8px var(--gutter) calc(8px + env(safe-area-inset-bottom));
+  }
+
+  .footPager {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .footCount {
+    color: var(--muted);
+  }
+
+  .shell[data-place='number'] .docHead {
+    display: none;
+  }
+
+  /* The running head names the lesson; the step's name leads instead. */
+  .shell[data-place='number'] .title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .shell[data-place='number'] .header {
+    margin: 0;
+  }
+
+  .phoneStep {
+    display: block;
+    margin-bottom: 16px;
+    font-size: 1.35rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  .title {
+    font-size: 2rem;
+  }
+
+  .docHead {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .docHeadRight > div {
+    justify-content: flex-start;
+  }
+}

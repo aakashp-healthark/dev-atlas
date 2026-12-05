@@ -8,6 +8,7 @@
 }
 
 .diagram {
+  container-type: inline-size;
   font-variant-ligatures: none;
   display: flex;
   flex-direction: column;
@@ -55,10 +56,7 @@
 /* ── Grid ──────────────────────────────────────────────────────────────────── */
 
 .scroll {
-  padding: 14px 6px 18px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
+  padding: 4px 0 8px;
   overflow-x: auto;
 }
 
@@ -75,7 +73,7 @@
 }
 
 .actor {
-  --actor: var(--info);
+  --actor: var(--ink);
   z-index: 1;
   grid-row: 1;
   display: flex;
@@ -84,50 +82,42 @@
   justify-self: center;
   margin: 0 4px 10px;
   padding: 6px 10px;
-  border: 1px solid color-mix(in srgb, var(--actor) 45%, var(--border));
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--actor) 10%, var(--surface));
+  border: 1px solid var(--actor);
+  background: var(--paper);
   line-height: 1.3;
   text-align: center;
 }
 
-.actor[data-kind='page'] {
-  --actor: var(--accent);
-}
-
 .actor[data-kind='browser'] {
-  --actor: var(--kind-technique);
-}
-
-.actor[data-kind='server'] {
-  --actor: var(--good);
+  --actor: var(--part, var(--ink));
 }
 
 .actor[data-kind='attacker'] {
-  --actor: var(--danger);
+  --actor: var(--error);
 }
 
 .actor[data-kind='proxy'],
 .actor[data-kind='cache'] {
-  --actor: var(--warn);
+  --actor: var(--hair-2);
 }
 
 .actorLabel {
-  font-size: 0.85rem;
-  font-weight: 650;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
 }
 
 .actorSub {
   color: var(--muted);
   font-family: var(--font-mono);
   font-size: 0.7rem;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .lifeline {
   justify-self: center;
   width: 0;
-  border-left: 1px dashed var(--border-strong);
+  border-left: 1px dashed var(--hair-2);
 }
 
 /* ── Messages ──────────────────────────────────────────────────────────────── */
@@ -145,23 +135,20 @@
 }
 
 .message[data-kind='preflight'] {
-  --tone: var(--kind-technique);
+  --tone: var(--part, var(--ink-2));
 }
 
 .message[data-highlight][data-status='ok'] {
-  --tone: var(--accent);
+  --tone: var(--ink);
 }
 
-.message[data-status='blocked'] {
-  --tone: var(--bad);
+.message[data-status='blocked'],
+.message[data-status='danger'] {
+  --tone: var(--error);
 }
 
 .message[data-status='failed'] {
   --tone: var(--warn);
-}
-
-.message[data-status='danger'] {
-  --tone: var(--danger);
 }
 
 /* Pending messages keep their space, so the diagram does not jump as it plays. */
@@ -173,10 +160,9 @@
 .detail {
   max-width: calc(100% - 8px);
   padding: 0 4px;
-  border-radius: 4px;
-  background: var(--surface);
+  background: var(--paper);
   text-align: center;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .label {
@@ -192,7 +178,7 @@
 }
 
 .message[data-state='current'] .label {
-  background: color-mix(in srgb, var(--tone) 14%, var(--surface));
+  background: var(--paper-2);
 }
 
 .message:not([data-status='ok']) .labelText {
@@ -203,24 +189,18 @@
   display: inline-grid;
   flex: none;
   place-items: center;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--tone) 22%, var(--surface-2));
-  color: var(--text);
-  font-family: var(--font-sans);
-  font-size: 0.68rem;
-  font-weight: 700;
+  min-width: 2ch;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 400;
 }
 
 .status {
-  padding: 0 7px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--tone) 16%, var(--surface));
   color: var(--tone);
-  font-family: var(--font-sans);
-  font-size: 0.68rem;
-  font-weight: 700;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
 }
 
 .detail {
@@ -282,7 +262,7 @@
 /* A message to itself: a box on the actor's lifeline. */
 .message[data-dir='self'] .label {
   padding: 3px 8px;
-  border: 1px solid color-mix(in srgb, var(--tone) 50%, var(--border));
+  border: 1px solid var(--tone);
 }
 
 .message[data-dir='self'][data-kind='note'] .label {
@@ -374,5 +354,26 @@
   .message .label {
     transition: none;
     animation: none !important;
+  }
+}
+
+/* ── Narrow: hosts without their scheme, tighter detail lines ─────────────── */
+
+@container (max-width: 479px) {
+  .grid {
+    grid-template-columns: repeat(var(--cols), minmax(96px, 1fr));
+  }
+
+  .actor {
+    padding: 4px 6px;
+  }
+
+  .scheme {
+    display: none;
+  }
+
+  .detail {
+    font-size: 0.66rem;
+    line-height: 1.3;
   }
 }

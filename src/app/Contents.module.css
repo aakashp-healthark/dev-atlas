@@ -1,0 +1,179 @@
+/*
+ * The contents tree, set like a document's table of contents: numbers, titles,
+ * dotted leaders and counts in the fixed-pitch face. The reader's part wears its ink.
+ */
+
+.contents {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.heading {
+  margin: 0 0 12px;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.parts,
+.lessons,
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.part + .part {
+  margin-top: 2px;
+}
+
+.partRow {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.partRow:hover .partTitle {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.partNum {
+  flex: none;
+  width: 2ch;
+  color: var(--part);
+  font-weight: 600;
+}
+
+.partTitle {
+  min-width: 0;
+}
+
+.part[data-current] .partTitle {
+  color: var(--part);
+  font-weight: 600;
+}
+
+.leader {
+  flex: 1;
+  min-width: 12px;
+  border-bottom: 1px dotted var(--hair-2);
+  transform: translateY(-4px);
+}
+
+.count {
+  flex: none;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.lessons {
+  margin: 2px 0 8px;
+}
+
+.lessonRow {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 32px;
+  padding: 5px 0 5px 4px;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+
+a.lessonRow:hover {
+  color: var(--ink);
+}
+
+a.lessonRow:hover .lessonTitle {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.lessonRow[data-current] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.lessonRow[data-planned] {
+  color: var(--faint);
+}
+
+.mark {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 12px;
+  transform: translateY(2px);
+}
+
+.code {
+  flex: none;
+  min-width: 3ch;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.lessonRow[data-current] .code {
+  color: var(--part);
+}
+
+.lessonTitle {
+  min-width: 0;
+}
+
+.steps {
+  margin: 2px 0 10px 9px;
+  padding-left: 14px;
+  border-left: 1px solid var(--part);
+}
+
+.stepRow {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-height: 30px;
+  padding: 4px 0;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.stepRow[data-seen] {
+  color: var(--ink-2);
+}
+
+.stepRow:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.stepRow[aria-current] {
+  color: var(--accent);
+  font-weight: 600;
+}

@@ -1,100 +1,129 @@
+/* The running head: a single ruled line across the top of every page. */
+
 .app {
-  min-height: 100vh;
   display: flex;
   flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 .skip {
   position: absolute;
-  left: 12px;
   top: -48px;
-  z-index: 20;
+  left: 12px;
+  z-index: 30;
   padding: 8px 14px;
-  border-radius: var(--radius-sm);
   background: var(--accent);
   color: var(--on-accent);
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
   text-decoration: none;
 }
 
 .skip:focus {
-  top: 10px;
+  top: 6px;
 }
 
-.topbar {
+.head {
   position: sticky;
   top: 0;
-  z-index: 10;
-  height: var(--topbar-height);
-  border-bottom: 1px solid var(--border);
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
-  backdrop-filter: blur(8px);
-}
-
-.topbarInner {
+  z-index: 20;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  height: 100%;
-  max-width: var(--page-width);
-  margin: 0 auto;
+  gap: 24px;
+  height: var(--head-h);
   padding: 0 var(--gutter);
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
 }
 
 .brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--text);
-  font-weight: 700;
-  font-size: 1.05rem;
+  flex: none;
+  color: var(--ink);
+  font-weight: 600;
   text-decoration: none;
 }
 
 .brand:hover {
-  color: var(--text);
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
 }
 
-.logo {
-  width: 28px;
-  height: 28px;
+.where {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.where a {
+  color: var(--ink-2);
+  text-decoration: none;
+}
+
+.where a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+
+.sep {
+  color: var(--faint);
+}
+
+.whereLesson {
+  overflow: hidden;
+  color: var(--ink);
+  text-overflow: ellipsis;
 }
 
 .themeToggle {
   display: grid;
+  flex: none;
   place-items: center;
-  width: 38px;
-  height: 38px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
+  width: 32px;
+  height: 32px;
+  margin-left: auto;
+  border: 1px solid transparent;
+  background: none;
+  color: var(--ink-2);
   cursor: pointer;
 }
 
 .themeToggle:hover {
-  background: var(--surface-2);
-}
-
-.themeToggle svg {
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  border-color: var(--hair-2);
+  color: var(--ink);
 }
 
 .main {
+  display: flex;
   flex: 1;
-  width: 100%;
-  max-width: var(--page-width);
-  margin: 0 auto;
-  padding: 32px var(--gutter) 64px;
+  flex-direction: column;
+}
+
+@media (max-width: 900px) {
+  .wherePartTitle {
+    display: none;
+  }
 }
 
 @media (max-width: 640px) {
-  .main {
-    padding-top: 20px;
+  .head {
+    gap: 12px;
+  }
+
+  .where > :not(.whereLesson) {
+    display: none;
+  }
+
+  .where {
+    justify-content: flex-start;
   }
 }

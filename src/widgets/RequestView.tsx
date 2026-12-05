@@ -1,4 +1,5 @@
 import type { RequestData } from '../content/schema';
+import { Icon } from '../ui/Icon';
 import styles from './Widgets.module.css';
 
 type HttpMessage = NonNullable<RequestData['request']>;
@@ -31,7 +32,7 @@ export function RequestView({ data }: { data: RequestData }) {
       {data.response && <HttpBlock title="Response" message={data.response} />}
       {data.verdict && (
         <p className={styles.verdict} data-allowed={data.verdict.allowed}>
-          <span aria-hidden="true">{data.verdict.allowed ? '✓' : '✕'}</span>
+          <Icon name={data.verdict.allowed ? 'check' : 'cross'} size={14} />
           <span>
             <span className={styles.visuallyHidden}>
               {data.verdict.allowed ? 'Allowed: ' : 'Blocked: '}

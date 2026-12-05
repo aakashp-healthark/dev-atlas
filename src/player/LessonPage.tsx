@@ -1,5 +1,6 @@
 import { Component, Suspense, use, type ReactNode } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
+import { lessonCode } from '../app/numbering';
 import { lessonPath, subjectPath, WRAP_UP } from '../app/paths';
 import {
   getSubject,
@@ -12,10 +13,11 @@ import {
 import { useDocumentTitle } from '../engine/hooks';
 import { progressKey } from '../engine/progress';
 import { NotFoundPage } from '../pages/NotFoundPage';
+import pages from '../pages/Pages.module.css';
 import ui from '../styles/ui.module.css';
+import styles from './Lesson.module.css';
 import { LessonOverview } from './LessonOverview';
-import styles from './Player.module.css';
-import { StepPlayer } from './StepPlayer';
+import { StepView } from './StepView';
 import { WrapUp } from './WrapUp';
 
 export function LessonPage() {
@@ -61,23 +63,22 @@ function LessonView({
   const step = Number.isInteger(index) ? lesson.steps[index] : undefined;
   if (!step) return <Navigate to={lessonPath(subject.outline.id, lesson.id)} replace />;
 
-  return <StepPlayer ctx={ctx} index={index} step={step} />;
+  return <StepView ctx={ctx} index={index} step={step} />;
 }
 
 function PlannedLesson({ subject, location }: { subject: Subject; location: LessonLocation }) {
   useDocumentTitle(location.stub.title);
   return (
-    <div className={styles.overview}>
-      <nav className={ui.breadcrumb} aria-label="Breadcrumb">
-        <Link to="/">Home</Link>
-        <span aria-hidden="true">/</span>
-        <Link to={subjectPath(subject.outline.id)}>{subject.outline.title}</Link>
-      </nav>
-      <p className={ui.eyebrow}>
-        Lesson {location.number} · {location.part.title}
+    <div className={pages.page}>
+      <div className={pages.docHead}>
+        <span>Lesson {lessonCode(subject, location.stub.id)}</span>
+        <span>Status: Planned</span>
+      </div>
+      <h1 className={pages.title}>{location.stub.title}</h1>
+      <p className={pages.subtitle}>
+        Part {Number(location.part.num)}, {location.part.title}. This lesson is planned but not
+        written yet.
       </p>
-      <h1 className={styles.overviewTitle}>{location.stub.title}</h1>
-      <p className={ui.lead}>This lesson is planned but not written yet.</p>
       <p>
         <Link to={subjectPath(subject.outline.id)} className={ui.button}>
           Back to {subject.outline.title}

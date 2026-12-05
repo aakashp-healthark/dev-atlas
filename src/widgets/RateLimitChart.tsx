@@ -2,15 +2,15 @@ import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEven
 import { formatMs } from '../engine/format';
 import type { Algorithm } from '../models/rate-limit/limiters';
 import type { RateLimitRun, RequestResult } from '../models/rate-limit/simulate';
-import styles from './Simulator.module.css';
+import styles from './Figure.module.css';
 
 const MARGIN = { left: 56, right: 14 };
 const ROW = 9;
 const DOT_GAP = 7;
 const MAX_ROWS = 10;
-const LEVEL_HEIGHT = 110;
+const LEVEL_HEIGHT = 96;
 const AXIS_HEIGHT = 26;
-const GAP = 18;
+const GAP = 14;
 
 const MIN_WIDTH = 320;
 
@@ -84,12 +84,15 @@ export function RateLimitChart({
   instances,
   selected,
   onSelect,
+  time,
 }: {
   run: RateLimitRun;
   algorithm: Algorithm;
   instances: number;
   selected: number | null;
   onSelect: (index: number) => void;
+  /** Simulated time to draw up to, with a playhead. Leave out to draw the whole run. */
+  time?: number;
 }) {
   const [ref, width] = useWidth(640);
   const [hover, setHover] = useState<number | null>(null);
@@ -108,7 +111,9 @@ export function RateLimitChart({
   const yMax = Math.max(1, run.level.max, Math.ceil(observedMax));
   const sy = (v: number) => levelTop + LEVEL_HEIGHT - (v / yMax) * (LEVEL_HEIGHT - 8);
 
+  const now = time ?? run.durationMs;
   const levelPath = run.samples
+    .filter((s) => s.t <= now)
     .map((s, i) => {
       const x = sx(s.t).toFixed(1);
       const y = sy(s.levels[0] ?? 0).toFixed(1);
@@ -134,6 +139,7 @@ export function RateLimitChart({
     let best = 0;
     let bestDistance = Infinity;
     placed.forEach((p, i) => {
+      if (p.request.t >= now && now < run.durationMs) return;
       const d = Math.abs(p.x - x);
       if (d < bestDistance) {
         best = i;
@@ -229,9 +235,11 @@ export function RateLimitChart({
         ))}
 
         {/* Requests */}
-        <g className={styles.reveal}>
+        <g>
           {placed.map((p, i) => {
+            if (p.request.t >= now && now < run.durationMs) return null;
             const y = markY(p);
+            const waitEnd = Math.min(p.x2, sx(now));
             const isActive = i === active || i === selected;
             if (!p.request.allowed) {
               return (
@@ -249,9 +257,11 @@ export function RateLimitChart({
             if (p.request.delayMs > 0) {
               return (
                 <g key={i} className={styles.delayed} data-active={isActive || undefined}>
-                  <line x1={p.x} x2={p.x2} y1={y} y2={y} />
+                  <line x1={p.x} x2={waitEnd} y1={y} y2={y} />
                   <circle cx={p.x} cy={y} r={4} />
-                  <circle className={styles.done} cx={p.x2} cy={y} r={2.5} />
+                  {p.request.t + p.request.delayMs <= now && (
+                    <circle className={styles.done} cx={p.x2} cy={y} r={2.5} />
+                  )}
                 </g>
               );
             }
@@ -277,18 +287,26 @@ export function RateLimitChart({
           y1={sy(run.level.max)}
           y2={sy(run.level.max)}
         />
-        <text
-          className={styles.axisLabel}
-          x={MARGIN.left - 8}
-          y={sy(run.level.max) + 4}
-          textAnchor="end"
-        >
-          {run.level.max}
-        </text>
+        {/* Labels closer than a line of text to their neighbour are left out. */}
+        {sy(0) - sy(run.level.max) >= 12 && (
+          <text
+            className={styles.axisLabel}
+            x={MARGIN.left - 8}
+            y={sy(run.level.max) + 4}
+            textAnchor="end"
+          >
+            {run.level.max}
+          </text>
+        )}
+        {yMax > run.level.max && sy(run.level.max) - sy(yMax) >= 12 && (
+          <text className={styles.axisLabel} x={MARGIN.left - 8} y={sy(yMax) + 4} textAnchor="end">
+            {yMax}
+          </text>
+        )}
         <text className={styles.axisLabel} x={MARGIN.left - 8} y={sy(0) + 4} textAnchor="end">
           0
         </text>
-        <path className={`${styles.level} ${styles.reveal}`} d={levelPath} />
+        <path className={styles.level} d={levelPath} />
 
         {/* Time axis */}
         {ticks.map((t) => (
@@ -302,6 +320,16 @@ export function RateLimitChart({
             {t / 1000} s
           </text>
         ))}
+
+        {time !== undefined && time < run.durationMs && (
+          <line
+            className={styles.playhead}
+            x1={sx(time)}
+            x2={sx(time)}
+            y1={0}
+            y2={levelTop + LEVEL_HEIGHT}
+          />
+        )}
 
         {activePlaced && (
           <line

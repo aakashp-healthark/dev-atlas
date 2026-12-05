@@ -5,13 +5,12 @@
  * guide lives in docs/lesson-format.md; keep the two in sync.
  */
 import { z } from 'zod';
-import { CorsScenarioSchema } from '../models/cors/scenario';
+import { CorsScenarioSchema, corsControls } from '../models/cors/scenario';
 import { RateLimitScenarioSchema, rateLimitControls } from '../models/rate-limit/scenario';
 
 // ── Primitives ────────────────────────────────────────────────────────────────
 
 const Id = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'ids are kebab-case, e.g. "same-origin"');
-const MetricKey = z.string().regex(/^[a-z][a-zA-Z0-9]*$/, 'metric keys are camelCase');
 const Text = z.string().trim().min(1);
 
 // ── Step building blocks ──────────────────────────────────────────────────────
@@ -35,9 +34,6 @@ export const CalloutSchema = z.object({
   kind: z.enum(['warn', 'tip', 'insight']),
   text: Text,
 });
-
-/** One line of "what this step changed": "+ added", "- removed", "~ changed". */
-export const ChangeSchema = z.string().regex(/^[+\-~] \S/, 'changes start with "+ ", "- " or "~ "');
 
 export const PredictSchema = z
   .object({
@@ -231,65 +227,67 @@ export const SceneDataSchema = z
     scene.flows.forEach((f, i) => f.path.forEach((id, j) => check(id, ['flows', i, 'path', j])));
   });
 
-/** An editable simulation. `model` picks the simulator; presets are starting scenarios. */
-export const PlaygroundDataSchema = z.discriminatedUnion('model', [
-  z.object({
-    model: z.literal('cors'),
-    presets: z
-      .array(
-        z.object({
-          label: Text.max(32),
-          /** What to try or notice with this preset. */
-          note: z.string().optional(),
-          scenario: CorsScenarioSchema,
-        }),
-      )
-      .min(1),
-  }),
-]);
-
-/** A time-based simulation with live metrics. `controls` lists the fields the reader may change. */
-export const SimulatorDataSchema = z.discriminatedUnion('model', [
-  z.object({
-    model: z.literal('rate-limit'),
-    presets: z
-      .array(
-        z.object({
-          label: Text.max(32),
-          note: z.string().optional(),
-          scenario: RateLimitScenarioSchema,
-        }),
-      )
-      .min(1),
-    controls: z.array(z.enum(rateLimitControls)).default([...rateLimitControls]),
-  }),
-]);
-
 export const VisualSchema = z.discriminatedUnion('widget', [
   z.object({ widget: z.literal('sequence'), data: SequenceDataSchema }),
   z.object({ widget: z.literal('request'), data: RequestDataSchema }),
   z.object({ widget: z.literal('compare'), data: CompareDataSchema }),
   z.object({ widget: z.literal('code'), data: CodeDataSchema }),
-  z.object({ widget: z.literal('playground'), data: PlaygroundDataSchema }),
-  z.object({ widget: z.literal('simulator'), data: SimulatorDataSchema }),
   z.object({ widget: z.literal('scene'), data: SceneDataSchema }),
 ]);
 
+// ── The lesson's live figure ──────────────────────────────────────────────────
+
+/**
+ * Each lesson has one live figure: a simulation run by a tested model. Steps set its
+ * state; the figure plays it. `scenario` validates a state, `controls` lists the
+ * settings a step may let the reader change.
+ */
+export const figureModels = {
+  'rate-limit': { scenario: RateLimitScenarioSchema, controls: rateLimitControls },
+  cors: { scenario: CorsScenarioSchema, controls: corsControls },
+} as const;
+export type FigureModel = keyof typeof figureModels;
+const figureModelIds = Object.keys(figureModels) as [FigureModel, ...FigureModel[]];
+
+/** A partial scenario for the lesson's figure model, checked against it in LessonSchema. */
+const FigureState = z.record(z.string(), z.unknown());
+
+export const StepFigureSchema = z.object({
+  /** What the figure runs at this step. Anything left out takes the model's default. */
+  state: FigureState.default({}),
+  /** One sentence under the figure: what it shows at this step. */
+  caption: Text,
+  /** Settings the reader may change at this step. */
+  controls: z.array(z.string()).default([]),
+  /** Other states to compare, listed beside the step text. */
+  presets: z
+    .array(z.object({ label: Text.max(32), note: z.string().optional(), state: FigureState }))
+    .default([]),
+});
+
 // ── Step and lesson ───────────────────────────────────────────────────────────
+
+/** A short step paragraph: what to watch, not a reference manual. */
+const StepParagraph = Text.max(360, 'step paragraphs stay short; move detail to "deeper"');
 
 export const StepSchema = z.object({
   kind: StepKindSchema,
-  /** Tab label: one or two words. */
-  short: Text.max(18),
+  /** Contents label: one to three words. */
+  short: Text.max(22),
   title: Text,
-  /** Paragraphs in limited Markdown. A paragraph whose lines all start with "- " is a list. */
-  body: z.array(Text).min(1),
+  /** One to three short paragraphs in limited Markdown. */
+  body: z.array(StepParagraph).min(1).max(3),
   callout: CalloutSchema.optional(),
-  changes: z.array(ChangeSchema).default([]),
-  /** Values for the lesson's metrics at this step; keys must be declared in `lesson.metrics`. */
-  metrics: z.record(MetricKey, z.union([z.string(), z.number(), z.null()])).default({}),
-  visual: VisualSchema,
+  /** The figure's state at this step. Left out, the step keeps the previous step's figure. */
+  figure: StepFigureSchema.optional(),
   predict: PredictSchema.optional(),
+  /** Depth on demand: longer explanation, tables, code and HTTP, shown when the reader asks. */
+  deeper: z
+    .object({
+      body: z.array(Text).default([]),
+      visuals: z.array(VisualSchema).default([]),
+    })
+    .optional(),
   /** Ids from `lesson.sources`. */
   sources: z.array(Id).default([]),
 });
@@ -313,7 +311,8 @@ export const LessonSchema = z
     prerequisites: z.array(Id).default([]),
     goals: z.array(z.object({ text: Text, step: z.number().int().nonnegative() })).min(1),
     status: z.enum(['draft', 'reviewed']),
-    metrics: z.array(z.object({ key: MetricKey, label: Text })).default([]),
+    /** The lesson's live figure: which model it runs, and its name. */
+    figure: z.object({ model: z.enum(figureModelIds), title: Text }),
     steps: z.array(StepSchema).min(1),
     alternatives: z.array(AlternativeSchema).default([]),
     reviewCards: z.array(z.object({ q: Text, a: Text })).min(1),
@@ -331,8 +330,6 @@ export const LessonSchema = z
       }
       sourceIds.add(s.id);
     });
-
-    const metricKeys = new Set(lesson.metrics.map((m) => m.key));
 
     lesson.goals.forEach((g, i) => {
       if (g.step >= lesson.steps.length) {
@@ -354,26 +351,50 @@ export const LessonSchema = z
           });
         }
       });
-      for (const key of Object.keys(step.metrics)) {
-        if (!metricKeys.has(key)) {
+      step.deeper?.visuals.forEach((visual, j) => {
+        if (
+          visual.widget === 'compare' &&
+          visual.data.source === 'alternatives' &&
+          lesson.alternatives.length === 0
+        ) {
           ctx.addIssue({
             code: 'custom',
-            message: `metric "${key}" is not declared in lesson.metrics`,
-            path: ['steps', i, 'metrics', key],
+            message: 'compare visual uses "alternatives", but lesson.alternatives is empty',
+            path: ['steps', i, 'deeper', 'visuals', j],
           });
         }
-      }
-      if (
-        step.visual.widget === 'compare' &&
-        step.visual.data.source === 'alternatives' &&
-        lesson.alternatives.length === 0
-      ) {
+      });
+
+      if (i === 0 && !step.figure) {
         ctx.addIssue({
           code: 'custom',
-          message: 'compare visual uses "alternatives", but lesson.alternatives is empty',
-          path: ['steps', i, 'visual'],
+          message: 'the first step must set the figure',
+          path: ['steps', 0, 'figure'],
         });
       }
+      if (!step.figure) return;
+      const model = figureModels[lesson.figure.model];
+      const states = [step.figure.state, ...step.figure.presets.map((p) => p.state)];
+      states.forEach((state, j) => {
+        const parsed = model.scenario.safeParse(state);
+        if (!parsed.success) {
+          ctx.addIssue({
+            code: 'custom',
+            message: `figure state does not fit the "${lesson.figure.model}" model: ${z.prettifyError(parsed.error)}`,
+            path: ['steps', i, 'figure', j === 0 ? 'state' : `presets.${j - 1}`],
+          });
+        }
+      });
+      const allowed = new Set<string>(model.controls);
+      step.figure.controls.forEach((control, j) => {
+        if (!allowed.has(control)) {
+          ctx.addIssue({
+            code: 'custom',
+            message: `"${control}" is not a control of the "${lesson.figure.model}" model`,
+            path: ['steps', i, 'figure', 'controls', j],
+          });
+        }
+      });
     });
   });
 
@@ -425,8 +446,7 @@ export type SequenceData = z.output<typeof SequenceDataSchema>;
 export type RequestData = z.output<typeof RequestDataSchema>;
 export type CompareData = z.output<typeof CompareDataSchema>;
 export type CodeData = z.output<typeof CodeDataSchema>;
-export type PlaygroundData = z.output<typeof PlaygroundDataSchema>;
-export type SimulatorData = z.output<typeof SimulatorDataSchema>;
+export type StepFigure = z.output<typeof StepFigureSchema>;
 export type SceneData = z.output<typeof SceneDataSchema>;
 export type Alternative = z.output<typeof AlternativeSchema>;
 export type Source = z.output<typeof SourceSchema>;

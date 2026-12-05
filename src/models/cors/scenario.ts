@@ -107,3 +107,24 @@ export function scriptHeaders(request: CorsRequest): Header[] {
 }
 
 export const defaultScenario: CorsScenario = CorsScenarioSchema.parse({});
+
+/** Settings a lesson step may let the reader change: request fields, then server fields. */
+export const corsControls = [
+  'pageOrigin',
+  'method',
+  'contentType',
+  'headers',
+  'credentials',
+  'mode',
+  'allowOrigin',
+  'allowCredentials',
+  'allowMethods',
+  'allowHeaders',
+  'exposeHeaders',
+  'maxAge',
+  'optionsStatus',
+  'status',
+  'corsOnErrors',
+] as const;
+
+export type CorsControl = (typeof corsControls)[number];
